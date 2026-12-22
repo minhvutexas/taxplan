@@ -1,0 +1,40 @@
+node_modules/
+.DS_Store
+Thumbs.db
+# claude.ai artifact copy of the first version; the site is index.html
+tax-planner-2027.html
+# design-check output
+.taste-skill/
+shots/
+# the design kit: only the files the page loads are published
+assets/*
+!assets/LICENSE.txt
+!assets/system.css
+!assets/system.js
+!assets/ui/
+assets/ui/*
+!assets/ui/base.css
+!assets/ui/cards.css
+!assets/ui/ui.js
+!assets/motion/
+assets/motion/*
+!assets/motion/motion.css
+!assets/motion/motion.js
+!assets/layout/
+assets/layout/*
+!assets/layout/layout.css
+!assets/layout/layout.js
+!assets/icons/
+assets/icons/*
+!assets/icons/icon.css
+!assets/moments/
+assets/moments/*
+!assets/moments/moments.js
+!assets/moments/lib.js
+!assets/moments/line-carries-colour/
+assets/moments/line-carries-colour/*
+!assets/moments/line-carries-colour/moment.js
+!assets/moments/line-carries-colour/moment.css
+
+# old standalone calculator, merged into the app
+tax-strategy-calculator.html

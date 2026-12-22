@@ -1,0 +1,633 @@
+<title>Self-Employed Tax Planner 2027</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+/* Layout: form-and-ledger split. Inputs on the left read like a worksheet; results on the right read like a filled-in return. */
+:root{
+  --paper:#F3F6F4; --surface:#FFFFFF; --ink:#13201A; --muted:#56675F; --rule:#D3DDD7;
+  --accent:#1E6A50; --accent-soft:#E2EFE9; --on-accent:#FFFFFF;
+  --good:#1D7444; --warn:#8F5500; --warn-soft:#FBF0DD; --bad:#A3392A;
+  --font-body:"Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-num:"IBM Plex Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --paper:#0E1412; --surface:#151D1A; --ink:#E2EAE6; --muted:#93A49C; --rule:#2B3732;
+  --accent:#5DBF9B; --accent-soft:#1C2D27; --on-accent:#0E1412;
+  --good:#6BD197; --warn:#E2A955; --warn-soft:#2D2416; --bad:#F08A7A; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --paper:#0E1412; --surface:#151D1A; --ink:#E2EAE6; --muted:#93A49C; --rule:#2B3732;
+  --accent:#5DBF9B; --accent-soft:#1C2D27; --on-accent:#0E1412;
+  --good:#6BD197; --warn:#E2A955; --warn-soft:#2D2416; --bad:#F08A7A; color-scheme:dark }
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--paper);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.55;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:0 48px}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{text-wrap:balance;line-height:1.2;margin:0}
+.num{font-family:var(--font-num);font-variant-numeric:tabular-nums}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+header.top{padding-block:28px 18px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;border-bottom:2px solid var(--ink)}
+.eyebrow{font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600}
+header.top h1{font-size:clamp(26px,4vw,38px);font-weight:800;letter-spacing:-.01em}
+header.top p{margin:6px 0 0;color:var(--muted);max-width:62ch}
+.formtag{font-family:var(--font-num);font-size:12px;border:1px solid var(--ink);padding:6px 10px;line-height:1.35}
+.notice{margin-block:16px;padding:12px 14px;background:var(--warn-soft);border-left:3px solid var(--warn);font-size:14px}
+
+.grid{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:28px;margin-top:20px;align-items:start}
+@media (max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+
+/* Worksheet */
+form{display:flex;flex-direction:column;gap:14px}
+fieldset{border:1px solid var(--rule);background:var(--surface);margin:0;padding:14px 16px 16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+legend{font-weight:700;font-size:13px;letter-spacing:.06em;text-transform:uppercase;padding:0 6px;margin-left:-6px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 130px;gap:10px;align-items:center}
+.row label{font-size:14px}
+.row small,.hint{display:block;color:var(--muted);font-size:12px;line-height:1.4}
+input[type=number],select{width:100%;font:inherit;font-family:var(--font-num);font-size:14px;padding:7px 8px;border:1px solid var(--rule);background:var(--paper);color:var(--ink);border-radius:2px;text-align:right}
+select{text-align:left;font-family:var(--font-body)}
+.check{display:flex;gap:8px;align-items:flex-start;font-size:14px}
+.check input{margin-top:4px;accent-color:var(--accent)}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;font-size:14px;font-weight:600;padding:8px 14px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;border-radius:2px}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+button:hover{filter:brightness(1.08)}
+.example-flag{font-size:12px;font-weight:600;color:var(--warn)}
+
+/* Results */
+.results{display:flex;flex-direction:column;gap:28px;min-width:0}
+.summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:2px solid var(--ink);background:var(--surface)}
+@media (max-width:640px){.summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat{padding:14px 14px 12px;border-right:1px solid var(--rule);display:flex;flex-direction:column;gap:4px;min-width:0}
+.stat:last-child{border-right:0}
+@media (max-width:640px){.stat:nth-child(2){border-right:0}.stat:nth-child(-n+2){border-bottom:1px solid var(--rule)}}
+.stat .lbl{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.stat .val{font-family:var(--font-num);font-size:clamp(20px,2.6vw,28px);font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.stat .sub{font-size:12px;color:var(--muted)}
+.stat.lead{background:var(--accent);color:var(--on-accent)}
+.stat.lead .lbl,.stat.lead .sub{color:var(--on-accent);opacity:.85}
+
+section.block h2{font-size:20px;font-weight:800;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+section.block h2 .note{font-size:13px;font-weight:500;color:var(--muted)}
+section.block > p.lede{margin:6px 0 12px;color:var(--muted);max-width:70ch}
+
+.tablewrap{overflow-x:auto;border:1px solid var(--rule);background:var(--surface)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 12px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:600}
+td.amt{text-align:right;font-family:var(--font-num);font-variant-numeric:tabular-nums;white-space:nowrap}
+td.ref{font-family:var(--font-num);font-size:12px;color:var(--muted);white-space:nowrap}
+tr.total td{font-weight:700;border-top:2px solid var(--ink)}
+tr.sub td{color:var(--muted)}
+
+.strats{display:flex;flex-direction:column;gap:12px}
+.strat{border:1px solid var(--rule);background:var(--surface);padding:14px 16px;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:6px 14px}
+.strat .rank{font-family:var(--font-num);font-size:22px;font-weight:600;color:var(--muted)}
+.strat h3{font-size:16px;font-weight:700}
+.strat .save{text-align:right;font-family:var(--font-num);font-weight:600;font-size:18px;white-space:nowrap}
+.strat .save small{display:block;font-family:var(--font-body);font-size:11px;color:var(--muted);font-weight:500;text-transform:uppercase;letter-spacing:.05em}
+.strat .body{grid-column:2 / 4;font-size:14px;display:flex;flex-direction:column;gap:6px}
+.strat .body p{margin:0}
+.strat dl{display:grid;grid-template-columns:110px minmax(0,1fr);gap:2px 10px;margin:4px 0 0;font-size:13px}
+.strat dt{color:var(--muted);font-weight:600}
+.strat dd{margin:0}
+.strat .math{font-family:var(--font-num);font-size:12px;color:var(--muted);background:var(--paper);padding:6px 8px;overflow-x:auto;white-space:pre-wrap}
+.chip{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:2px 7px;border:1px solid currentColor;border-radius:2px;margin-left:6px;vertical-align:2px}
+.chip.high{color:var(--good)} .chip.med{color:var(--warn)} .chip.low{color:var(--bad)}
+@media (max-width:560px){.strat{grid-template-columns:32px minmax(0,1fr)}.strat .save{grid-column:2;text-align:left}.strat .body{grid-column:1 / 3}.strat dl{grid-template-columns:minmax(0,1fr)}}
+
+.cal{display:flex;flex-direction:column;border:1px solid var(--rule);background:var(--surface)}
+.cal .ev{display:grid;grid-template-columns:120px minmax(0,1fr) auto;gap:4px 14px;padding:10px 14px;border-bottom:1px solid var(--rule);align-items:baseline}
+.cal .ev:last-child{border-bottom:0}
+.cal .date{font-family:var(--font-num);font-weight:600;font-size:13px}
+.cal .what{font-size:14px}
+.cal .what small{display:block;color:var(--muted);font-size:12px}
+.cal .amt{font-family:var(--font-num);font-weight:600;white-space:nowrap}
+.cal .ev.pay .date{color:var(--accent)}
+@media (max-width:560px){.cal .ev{grid-template-columns:minmax(0,1fr) auto}.cal .what{grid-column:1 / 3}}
+
+ol.plain,ul.plain{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-width:75ch}
+.twocol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+@media (max-width:700px){.twocol{grid-template-columns:minmax(0,1fr)}}
+.panel{border:1px solid var(--rule);background:var(--surface);padding:14px 16px;min-width:0}
+.panel h3{font-size:15px;margin-bottom:8px}
+.sources{font-size:13px;color:var(--muted)}
+.sources li{overflow-wrap:anywhere}
+footer{margin-top:36px;padding-top:14px;border-top:2px solid var(--ink);font-size:13px;color:var(--muted)}
+@media (prefers-reduced-motion:no-preference){.stat .val{transition:color .2s}}
+</style>
+
+<div class="wrap">
+<header class="top">
+  <div>
+    <div class="eyebrow">Tax year 2027 · Sole proprietors &amp; single-member LLCs</div>
+    <h1>Self-Employed Tax Planner 2027</h1>
+    <p>Enter rough numbers for your business, your job and your savings. You get an estimate of your 2027 tax, how much to set aside, when to pay, and the moves that could lower the bill.</p>
+  </div>
+  <div class="formtag">Sch. C · Sch. SE · Form 1040-ES<br>Built on IRS Rev. Proc. 2026-35</div>
+</header>
+
+<div class="notice"><strong>Educational estimate, not tax advice.</strong> This planner uses published 2027 federal figures and simplified rules. It does not file anything or store your data anywhere except this browser. Confirm every number with a CPA or enrolled agent before you act. Please don't enter Social Security or account numbers; the planner never asks for them.</div>
+
+<div class="grid">
+<!-- ============ WORKSHEET ============ -->
+<form id="f" autocomplete="off" novalidate>
+  <div class="btns">
+    <button type="button" class="primary" id="btnExample">Load example</button>
+    <button type="button" id="btnClear">Start blank</button>
+    <span class="example-flag" id="exFlag">Showing example numbers. Replace them with yours.</span>
+  </div>
+
+  <fieldset>
+    <legend>1 · About you</legend>
+    <div class="row"><label for="status">Filing status</label>
+      <select id="status"><option value="single">Single</option><option value="mfj">Married filing jointly</option><option value="hoh">Head of household</option><option value="mfs">Married filing separately</option></select></div>
+    <div class="row"><label for="age">Your age at end of 2027</label><input type="number" id="age" min="0" step="1"></div>
+    <div class="row" id="spouseRow"><label for="spouseAge">Spouse's age at end of 2027</label><input type="number" id="spouseAge" min="0" step="1"></div>
+    <div class="row"><label for="kids">Children under 17<small>Child Tax Credit</small></label><input type="number" id="kids" min="0" step="1"></div>
+    <div class="row"><label for="otherDeps">Other dependents</label><input type="number" id="otherDeps" min="0" step="1"></div>
+    <div class="row"><label for="stateRate">State income tax rate, %<small>Rough flat rate. Use 0 for AK, FL, NV, NH, SD, TN, TX, WA, WY.</small></label><input type="number" id="stateRate" min="0" max="15" step="0.1"></div>
+  </fieldset>
+
+  <fieldset>
+    <legend>2 · Your business (Schedule C)</legend>
+    <div class="row"><label for="revenue">Money in from customers, 2027</label><input type="number" id="revenue" min="0" step="100"></div>
+    <div class="row"><label for="expenses">Business costs<small>Supplies, software, phone share, ads, contractors, car costs, fees</small></label><input type="number" id="expenses" min="0" step="100"></div>
+    <div class="row"><label for="sqft">Home office, square feet<small>Space used only for the business. Leave it out of costs above.</small></label><input type="number" id="sqft" min="0" step="10"></div>
+    <div class="row"><label for="sehi">Health insurance you pay yourself<small>Only if no employer plan was available to you</small></label><input type="number" id="sehi" min="0" step="100"></div>
+    <label class="check"><input type="checkbox" id="sstb"> <span>My business is a professional service (consulting, health, law, accounting, finance, performing arts, athletics)<span class="hint">Matters only at high income, for the QBI deduction.</span></span></label>
+  </fieldset>
+
+  <fieldset>
+    <legend>3 · Your job (W-2)</legend>
+    <div class="row"><label for="wages">Wages, Box 1 of your W-2<small>Household total if filing jointly</small></label><input type="number" id="wages" min="0" step="100"></div>
+    <div class="row"><label for="w2k">Pre-tax 401(k) from your paycheck</label><input type="number" id="w2k" min="0" step="100"></div>
+    <div class="row"><label for="withholding">Federal tax withheld, Box 2</label><input type="number" id="withholding" min="0" step="100"></div>
+    <label class="check"><input type="checkbox" id="covered"> <span>My job offers a retirement plan I'm covered by</span></label>
+  </fieldset>
+
+  <fieldset>
+    <legend>4 · Investments</legend>
+    <div class="row"><label for="interest">Interest and ordinary dividends</label><input type="number" id="interest" min="0" step="50"></div>
+    <div class="row"><label for="qdiv">Qualified dividends<small>Shown on your 1099-DIV</small></label><input type="number" id="qdiv" min="0" step="50"></div>
+    <div class="row"><label for="ltcg">Gains on investments held over 1 year</label><input type="number" id="ltcg" step="100"></div>
+    <div class="row"><label for="stcg">Gains on investments held 1 year or less</label><input type="number" id="stcg" step="100"></div>
+    <div class="row"><label for="unrealLoss">Losses you could sell to realize<small>Positions now worth less than you paid</small></label><input type="number" id="unrealLoss" min="0" step="100"></div>
+  </fieldset>
+
+  <fieldset>
+    <legend>5 · Savings and accounts</legend>
+    <div class="row"><label for="budget">How much could you put toward retirement in 2027?</label><input type="number" id="budget" min="0" step="500"></div>
+    <div class="row"><label for="hdhp">High-deductible health plan (HSA-eligible)?</label>
+      <select id="hdhp"><option value="none">No</option><option value="self">Yes, just me</option><option value="family">Yes, family</option></select></div>
+    <div class="row"><label for="hsa">HSA money you already plan to add</label><input type="number" id="hsa" min="0" step="100"></div>
+  </fieldset>
+
+  <fieldset>
+    <legend>6 · Deductions you might itemize</legend>
+    <div class="row"><label for="salt">State and local taxes paid<small>Income or sales tax, plus property tax</small></label><input type="number" id="salt" min="0" step="100"></div>
+    <div class="row"><label for="mortgage">Mortgage interest</label><input type="number" id="mortgage" min="0" step="100"></div>
+    <div class="row"><label for="charity">Cash gifts to charity</label><input type="number" id="charity" min="0" step="50"></div>
+  </fieldset>
+
+  <fieldset>
+    <legend>7 · Last year (for safe harbor)</legend>
+    <div class="row"><label for="priorTax">Your 2026 total federal tax<small>Form 1040 "total tax" line. Leave it blank if you don't know.</small></label><input type="number" id="priorTax" min="0" step="100"></div>
+    <label class="check"><input type="checkbox" id="priorHigh"> <span>My 2026 AGI was over $150,000 ($75,000 if married filing separately)</span></label>
+  </fieldset>
+</form>
+
+<!-- ============ RESULTS ============ -->
+<div class="results" id="out" aria-live="polite">
+  <div class="summary">
+    <div class="stat lead"><span class="lbl">2027 tax, federal + state</span><span class="val" id="sTotal">–</span><span class="sub" id="sTotalSub"></span></div>
+    <div class="stat"><span class="lbl">Still to pay after withholding</span><span class="val" id="sOwe">–</span><span class="sub" id="sOweSub"></span></div>
+    <div class="stat"><span class="lbl">Set aside each month</span><span class="val" id="sMonth">–</span><span class="sub" id="sMonthSub"></span></div>
+    <div class="stat"><span class="lbl">Each quarterly payment</span><span class="val" id="sQtr">–</span><span class="sub" id="sQtrSub"></span></div>
+  </div>
+
+  <section class="block">
+    <h2>Strategies, ranked <span class="note">Biggest estimated 2027 savings first</span></h2>
+    <p class="lede">Each saving is worked out by running your numbers again with the move applied, so it includes federal income tax, self-employment tax and your state rate.</p>
+    <div class="strats" id="strats"></div>
+  </section>
+
+  <section class="block">
+    <h2>How your 2027 tax adds up <span class="note">Baseline, before any strategy</span></h2>
+    <div class="tablewrap"><table id="baseline"></table></div>
+  </section>
+
+  <section class="block">
+    <h2>Your 2027 calendar</h2>
+    <p class="lede">Payment amounts use the safe-harbor method, so you avoid an underpayment penalty even if your income turns out higher.</p>
+    <div class="cal" id="cal"></div>
+  </section>
+
+  <section class="block">
+    <h2>If you've never kept books</h2>
+    <div class="twocol">
+      <div class="panel"><h3>Set up in January</h3>
+        <ol class="plain">
+          <li>Open a separate checking account used only for the business.</li>
+          <li>Pick one place to record money in and out: a spreadsheet works, or an app such as QuickBooks, Xero or Wave.</li>
+          <li>Open a savings account for taxes. Move <strong id="pctSet">–</strong> of every business payment into it as it arrives.</li>
+          <li>Photograph receipts the day you get them. The IRS can ask for proof of any cost you deduct.</li>
+          <li>If you drive for the business, keep a mileage log: date, where, why, miles.</li>
+        </ol>
+      </div>
+      <div class="panel"><h3>Every month (15 minutes)</h3>
+        <ol class="plain">
+          <li>Sort each bank line into income or a cost category.</li>
+          <li>Match receipts to costs and note anything missing.</li>
+          <li>Check the tax savings account against the set-aside amount above.</li>
+          <li>Each quarter, update this planner with real totals and recheck the payment.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>Assumptions and gaps</h2>
+    <div class="tablewrap"><table id="assume"></table></div>
+  </section>
+
+  <section class="block">
+    <h2>Questions to bring to a CPA or enrolled agent</h2>
+    <ol class="plain" id="cpa"></ol>
+  </section>
+
+  <section class="block">
+    <h2>Sources</h2>
+    <ul class="plain sources">
+      <li><a href="https://www.irs.gov/pub/irs-drop/rp-26-35.pdf" target="_blank" rel="noopener">IRS Rev. Proc. 2026-35</a>: 2027 brackets, standard deduction, capital gains bands, QBI thresholds, Child Tax Credit, AMT.</li>
+      <li><a href="https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2027-taxpayers-continue-to-benefit-from-the-working-families-tax-cuts" target="_blank" rel="noopener">IRS news release IR-2026-133</a>, Nov 5, 2026.</li>
+      <li><a href="https://www.irs.gov/pub/irs-drop/n-26-66.pdf" target="_blank" rel="noopener">IRS Notice 2026-66</a>: 2027 401(k) $25,500, catch-ups $8,500 / $11,750, IRA $7,500, §415(c) $75,000. Retirement figures and IRA phase-outs were read from <a href="https://www.cnbc.com/2026/11/12/401k-contribution-limits-2027.html" target="_blank" rel="noopener">CNBC</a>, <a href="https://taxpayers.net/guides/401k-contribution-limits-2027" target="_blank" rel="noopener">TaxPayers.net</a> and <a href="https://fedratecalc.com/ira-contribution-limits-2027/" target="_blank" rel="noopener">FedRateCalc</a> summaries of the notice.</li>
+      <li><a href="https://www.irs.gov/pub/irs-drop/rp-26-24.pdf" target="_blank" rel="noopener">IRS Rev. Proc. 2026-24</a>: 2027 HSA limits $4,500 / $9,000.</li>
+      <li><a href="https://www.payroll.org/news-resources/news/news-detail/2026/10/14/social-security-wage-base-increases-to-$192-300-for-2027" target="_blank" rel="noopener">SSA 2027 wage base $192,300</a> (via APA).</li>
+      <li><a href="https://www.irs.gov/retirement-plans/savers-match" target="_blank" rel="noopener">IRS Saver's Match</a>: replaces the Saver's Credit from 2027.</li>
+      <li>Public Law 119-21 (July 4, 2025): SALT cap schedule, senior deduction, charity deduction for non-itemizers, permanent QBI deduction.</li>
+    </ul>
+  </section>
+</div>
+</div>
+
+<footer>Figures as published through November 2026. Estimates only. A licensed tax professional should confirm before you act. Nothing here is filed with the IRS or any state.</footer>
+</div>
+
+<script id="engine">
+/* ---------- 2027 federal parameters ---------- */
+const R = {
+  std:{single:16600,mfj:33200,mfs:16600,hoh:24925},
+  addlStd:{married:1700,unmarried:2100},
+  br:{
+    single:[[12800,.10],[52025,.12],[109125,.22],[208325,.24],[264550,.32],[661375,.35],[Infinity,.37]],
+    mfj:[[25600,.10],[104050,.12],[218250,.22],[416650,.24],[529100,.32],[793650,.35],[Infinity,.37]],
+    hoh:[[18250,.10],[69650,.12],[109100,.22],[208300,.24],[264550,.32],[661350,.35],[Infinity,.37]],
+    mfs:[[12800,.10],[52025,.12],[109125,.22],[208325,.24],[264550,.32],[396825,.35],[Infinity,.37]]
+  },
+  cg:{single:[51050,563200],mfj:[102100,633600],mfs:[51050,316800],hoh:[68350,598400]},
+  qbiThr:{single:208300,hoh:208300,mfs:208325,mfj:416600}, qbiRange:{single:75000,hoh:75000,mfs:75000,mfj:150000},
+  qbiMinQ:1030, qbiMinDed:415,
+  ssBase:192300,
+  medThr:{single:200000,hoh:200000,mfj:250000,mfs:125000},
+  ctc:2300, ctcRef:1800, ctcThr:{mfj:400000,single:200000,hoh:200000,mfs:200000}, odc:500,
+  k401:25500, catch50:8500, catch6063:11750, dc415:75000, ira:7500, iraCatch:1100,
+  hsa:{self:4500,family:9000,catch:1000},
+  iraPh:{single:[83000,93000],hoh:[83000,93000],mfj:[133000,153000],mfs:[0,10000]},
+  salt:{cap:40804,thr:510050,floor:10000},
+  senior:{amt:6000,thr:{single:75000,hoh:75000,mfs:75000,mfj:150000},rate:.06},
+  charityStd:{single:1000,hoh:1000,mfs:1000,mfj:2000},
+  match:{single:[20500,35500],mfs:[20500,35500],hoh:[30750,53250],mfj:[41000,71000]},
+  homeRate:5, homeMax:300
+};
+const n = v => (isFinite(v) ? +v : 0);
+
+function bracketTax(ti, st){
+  let tax=0, lo=0;
+  for(const [hi,rate] of R.br[st]){ if(ti>lo){ tax += (Math.min(ti,hi)-lo)*rate; } lo=hi; }
+  return tax;
+}
+function marginalBracket(ti, st){ let lo=0; for(const [hi,rate] of R.br[st]){ if(ti<hi) return rate; lo=hi;} return .37; }
+
+/* Core: one full 2027 projection. adj = what a strategy changes. */
+function compute(I, adj={}){
+  const st=I.status, mfs=st==='mfs', joint=st==='mfj';
+  const extraExp = n(adj.extraExp);
+  const profit = n(I.revenue) - n(I.expenses) - extraExp;
+  // Self-employment tax (Schedule SE)
+  let netSE = profit>0 ? profit*0.9235 : 0; if(netSE<400) netSE=0;
+  const ssWages = n(I.wages)+n(I.w2k);
+  const ssTax = Math.min(netSE, Math.max(0, R.ssBase-ssWages))*0.124;
+  const medTax = netSE*0.029;
+  const seTax = ssTax+medTax, halfSE = seTax/2;
+  const addlMed = 0.009*Math.max(0, ssWages+netSE-R.medThr[st]);
+  // Self-employed retirement plan (Solo 401k / SEP), HSA, IRA
+  const plan = n(adj.planDefer)+n(adj.planEmployer);
+  const sehiDed = Math.min(n(I.sehi), Math.max(0, profit-halfSE-plan));
+  const hsaLim = I.hdhp==='none'?0:(R.hsa[I.hdhp]+(n(I.age)>=55?R.hsa.catch:0));
+  const hsaDed = Math.min(hsaLim, n(I.hsa)+n(adj.hsaAdd));
+  const iraDed = n(adj.iraDed);
+  // Capital gains
+  const capNet = n(I.ltcg)+n(I.stcg)-n(adj.harvest);
+  const capInc = capNet>=0 ? capNet : Math.max(capNet, mfs?-1500:-3000);
+  const prefGain = Math.max(0, Math.min(n(I.ltcg), capNet));
+  const ordInv = n(I.interest);
+  const AGI = n(I.wages)+profit+ordInv+n(I.qdiv)+capInc-halfSE-plan-sehiDed-hsaDed-iraDed;
+  // Deductions
+  const ppl65 = (n(I.age)>=65?1:0)+(joint&&n(I.spouseAge)>=65?1:0);
+  const married = joint||mfs;
+  const stdDed = R.std[st] + ppl65*(married?R.addlStd.married:R.addlStd.unmarried);
+  const capBase = mfs?R.salt.cap/2:R.salt.cap, thr=mfs?R.salt.thr/2:R.salt.thr, floor=mfs?R.salt.floor/2:R.salt.floor;
+  const saltCap = Math.max(floor, capBase-0.3*Math.max(0,AGI-thr));
+  const saltAllowed = Math.min(n(I.salt), saltCap);
+  const charityItem = Math.max(0, n(I.charity)-0.005*Math.max(0,AGI));
+  const itemized = saltAllowed+n(I.mortgage)+charityItem;
+  const useItem = itemized>stdDed;
+  const deduction = useItem?itemized:stdDed;
+  const charityStd = useItem?0:Math.min(n(I.charity), R.charityStd[st]);
+  const senior = Math.max(0, ppl65*R.senior.amt - R.senior.rate*Math.max(0,AGI-R.senior.thr[st]));
+  const tiPre = Math.max(0, AGI-deduction-charityStd-senior);
+  // QBI (Form 8995): assumes no employees' W-2 wages or business property
+  const qbiAmt = profit>0 ? profit-halfSE-sehiDed-plan : 0;
+  let qbiDed = 0.2*Math.max(0,qbiAmt);
+  const qt=R.qbiThr[st], qr=R.qbiRange[st];
+  if(tiPre>qt){ qbiDed *= Math.max(0, 1-(tiPre-qt)/qr); }
+  if(qbiAmt>=R.qbiMinQ) qbiDed = Math.max(qbiDed, R.qbiMinDed);
+  const prefAll = n(I.qdiv)+prefGain;
+  qbiDed = Math.min(qbiDed, 0.2*Math.max(0, tiPre-prefAll));
+  const taxable = Math.max(0, tiPre-qbiDed);
+  // Income tax with capital-gains bands
+  const pref = Math.min(taxable, prefAll), ordinary = taxable-pref;
+  const [z,f] = R.cg[st];
+  const at0 = Math.min(pref, Math.max(0, z-ordinary));
+  const at15 = Math.min(pref-at0, Math.max(0, f-ordinary-at0));
+  const at20 = pref-at0-at15;
+  const incomeTax = bracketTax(ordinary, st) + at15*0.15 + at20*0.20;
+  // NIIT
+  const nii = ordInv+n(I.qdiv)+Math.max(0,capNet);
+  const niit = 0.038*Math.min(nii, Math.max(0, AGI-R.medThr[st]));
+  // Credits
+  const kids=n(I.kids), od=n(I.otherDeps);
+  const over = Math.max(0, AGI-R.ctcThr[st]);
+  const phase = Math.ceil(over/1000)*50;
+  const credTotal = Math.max(0, kids*R.ctc+od*R.odc-phase);
+  const credApplied = Math.min(credTotal, incomeTax);
+  const kidsPart = Math.min(credTotal, kids*R.ctc);
+  const earned = n(I.wages)+netSE-halfSE;
+  const refundable = Math.min(Math.max(0, kidsPart-credApplied), kids*R.ctcRef, 0.15*Math.max(0, earned-2500));
+  const fed = incomeTax-credApplied+seTax+addlMed+niit-refundable;
+  const state = n(I.stateRate)/100*Math.max(0, AGI);
+  return {profit,netSE,ssTax,medTax,seTax,halfSE,addlMed,plan,sehiDed,hsaDed,iraDed,capInc,AGI,stdDed,itemized,useItem,deduction,charityStd,senior,
+    tiPre,qbiAmt,qbiDed,taxable,pref,ordinary,at0,incomeTax,niit,credTotal,credApplied,refundable,fed,state,total:fed+state,
+    bracket:marginalBracket(ordinary,st), saltCap};
+}
+
+/* Safe harbor & payment plan */
+function payPlan(I, B){
+  const wh=n(I.withholding);
+  const prior = I.priorTax===''||I.priorTax==null ? null : n(I.priorTax);
+  const cur90 = 0.9*B.fed;
+  const priorReq = prior==null?null:prior*(I.priorHigh?1.1:1);
+  let required = priorReq==null?cur90:Math.min(cur90, priorReq);
+  let method = priorReq==null?'90% of 2027 tax':(priorReq<cur90?(I.priorHigh?'110% of 2026 tax':'100% of 2026 tax'):'90% of 2027 tax');
+  const owedAtFiling = B.fed-wh;
+  if(prior===0){ required=0; method='No 2026 tax (exempt if 2026 was a full 12-month year)'; }
+  let est = Math.max(0, required-wh);
+  if(owedAtFiling<1000){ est=0; method='Under $1,000 due after withholding: no estimates needed'; }
+  return {wh, required, method, est, qtr:est/4, owedAtFiling, balanceApr:B.fed-wh-est};
+}
+
+/* Strategies: each re-runs compute() with one change */
+function strategies(I, B){
+  const S=[]; const st=I.status, joint=st==='mfj';
+  const save = A => B.total - compute(I, A).total;
+  const age=n(I.age);
+  const catchK = age>=60&&age<=63?R.catch6063:(age>=50?R.catch50:0);
+  const budget=n(I.budget);
+  const room = Math.max(0, B.profit-B.halfSE);
+
+  // Retirement
+  if(budget>0){
+    const maxDefer = Math.max(0, Math.min(R.k401+catchK-n(I.w2k), room));
+    const maxEmp = Math.max(0, Math.min(0.2*room, R.dc415-maxDefer));
+    const soloMax = Math.min(room, maxDefer+maxEmp);
+    const sepMax = Math.min(0.2*room, R.dc415);
+    // Traditional IRA deductibility
+    const iraLim = R.ira+(age>=50?R.iraCatch:0);
+    let iraFrac=1;
+    if(I.covered){ const [a,b]=R.iraPh[st]; iraFrac = B.AGI<=a?1:(B.AGI>=b?0:(b-B.AGI)/(b-a)); }
+    const iraDedMax = Math.round(iraLim*iraFrac/10)*10;
+    let choice, A, amt;
+    if(soloMax>0){
+      const d=Math.min(budget, maxDefer), e=Math.min(budget-d, maxEmp);
+      amt=d+e; A={planDefer:d,planEmployer:e}; choice='Solo 401(k)';
+    } else if(iraDedMax>0){ amt=Math.min(budget,iraDedMax); A={iraDed:amt}; choice='Traditional IRA'; }
+    if(A){
+      const s=save(A), W=compute(I,A);
+      const ml=R.match[st]; const mAGI=W.AGI;
+      const fr = mAGI<=ml[0]?1:(mAGI>=ml[1]?0:(ml[1]-mAGI)/(ml[1]-ml[0]));
+      const matchAmt = 0.5*Math.min(2000, amt)*fr;
+      S.push({t:`Put ${$(amt)} into a ${choice}`, save:s, conf:'high',
+        what:`Open a ${choice}${choice==='Solo 401(k)'?' (a 401(k) for a one-person business) at a brokerage':''} and contribute ${$(amt)} of your ${$(budget)} budget as pre-tax money. ${choice==='Solo 401(k)'?`Your room this year: up to ${$(maxDefer)} as "employee" deferrals (shared with any 401(k) at your job) plus about ${$(maxEmp)} as the business's 20% contribution, ${$(soloMax)} in total. A SEP-IRA is simpler but allows only about ${$(sepMax)}.`:''} A traditional IRA would allow ${$(iraLim)}${I.covered?`, of which about ${$(iraDedMax)} is deductible at your income`:''}.${matchAmt>0?` You'd also qualify for about ${$(matchAmt)} from the new federal Saver's Match, deposited into your account.`:''}`,
+        risk:`Money is locked until 59½ (with exceptions). Pre-tax saving pays off most when your rate today (${pct(B.bracket)} bracket) is higher than in retirement; at 10-12%, a Roth contribution may be better even though it saves nothing now.`,
+        when:choice==='Solo 401(k)'?'Open the plan by Dec 31, 2027. Employer part can go in up to the April 2028 filing deadline (October with an extension).':'Contribute by the April 2028 filing deadline.',
+        math:`Tax without: ${$(B.total)} · with ${$(amt)} contributed: ${$(W.total)} · difference ${$(s)}`});
+    }
+  }
+  // HSA
+  if(I.hdhp!=='none'){
+    const lim=R.hsa[I.hdhp]+(age>=55?R.hsa.catch:0); const add=Math.max(0, lim-n(I.hsa));
+    if(add>0){ const s=save({hsaAdd:add});
+      S.push({t:`Fill your HSA to ${$(lim)}`, save:s, conf:'high',
+        what:`Add ${$(add)} more to a Health Savings Account. It's deductible now, grows tax-free, and comes out tax-free for medical costs.`,
+        risk:`You must be covered by an HSA-eligible plan for the months you contribute. Some states (CA, NJ) tax HSAs. It doesn't reduce self-employment tax.`,
+        when:'By the April 2028 filing deadline (Form 8889).', math:`Tax without: ${$(B.total)} · with ${$(B.total-s)} · saves ${$(s)}`}); }
+  }
+  // Home office
+  if(n(I.sqft)>0 && B.profit>0){
+    const ded=Math.min(n(I.sqft),R.homeMax)*R.homeRate; const s=save({extraExp:Math.min(ded,B.profit)});
+    S.push({t:`Claim the home office (${$(ded)})`, save:s, conf:'high',
+      what:`Use the simplified method: $5 × ${Math.min(n(I.sqft),R.homeMax)} sq ft (300 max). No receipts for rent or utilities needed.`,
+      risk:`The space must be used regularly and only for the business. A spare bedroom that doubles as a guest room doesn't qualify.`,
+      when:'Claimed on your 2027 Schedule C. Measure and photograph the space in January.', math:`$5 × ${Math.min(n(I.sqft),R.homeMax)} = ${$(ded)} deduction → saves ${$(s)}`});
+  }
+  // Bookkeeping
+  if(B.profit>0){
+    const s=save({extraExp:Math.min(1000,B.profit)});
+    S.push({t:'Track every business cost', save:s, unit:'per $1,000', conf:'med',
+      what:`Each $1,000 of real costs you record and can prove lowers your tax by about ${$(s)}. That covers income tax, self-employment tax and state tax. People new to bookkeeping most often miss the business share of their phone and internet, software subscriptions, mileage, bank and payment fees, and small equipment.`,
+      risk:'Only real, ordinary and necessary business costs count, and you need receipts. Personal spending run through the business is the most common audit issue.',
+      when:'All year. Do a monthly 15-minute review.', math:`Marginal cost of $1,000 more profit: ${$(s)} (${pct(s/1000)})`});
+  }
+  // Loss harvesting
+  if(n(I.unrealLoss)>0){
+    const h=n(I.unrealLoss); const s=save({harvest:h});
+    S.push({t:`Sell losing investments (${$(h)} of losses)`, save:s, conf:'med',
+      what:`Realized losses cancel out your gains first, then up to $3,000 of other income. Anything left carries forward to later years.`,
+      risk:`Wash-sale rule: if you buy the same or a nearly identical investment within 30 days before or after, the loss is disallowed. Reinvest in something similar but not identical.`,
+      when:'Trades must settle by Dec 31, 2027.', math:`Tax without: ${$(B.total)} · with: ${$(B.total-s)} · saves ${$(s)}`});
+  }
+  // 0% capital gains room
+  const zr = R.cg[st][0]-B.taxable;
+  if((n(I.ltcg)>0||n(I.qdiv)>0||n(I.unrealLoss)>0) && zr>0){
+    S.push({t:'Use the 0% capital-gains band', save:0, unit:'later', conf:'med',
+      what:`Your taxable income leaves about ${$(zr)} of room in the 0% federal rate for long-term gains. Selling winners held over a year up to that amount, then buying back, resets your cost basis tax-free.`,
+      risk:'State tax may still apply. Realizing gains raises AGI, which can shrink credits or the Saver\'s Match.',
+      when:'Before Dec 31, 2027, once your income for the year is clearer.', math:`0% band ends at ${$(R.cg[st][0])} taxable income − your ${$(B.taxable)} = ${$(zr)} room`});
+  }
+  // Charity bunching
+  if(n(I.charity)>0 && !B.useItem && B.itemized>0.75*B.stdDed){
+    S.push({t:'Bunch charitable giving', save:0, unit:'2-yr plan', conf:'med',
+      what:`Your itemized total (${$(B.itemized)}) is close to the standard deduction (${$(B.stdDed)}). Giving two years of donations in one year, for example through a donor-advised fund, can push you over the standard deduction every other year.`,
+      risk:'From 2026, gifts are deductible only above 0.5% of AGI for itemizers. A donor-advised fund gift is irrevocable.', when:'Before Dec 31, 2027.', math:`Gap to cover: ${$(B.stdDed-B.itemized)}`});
+  }
+  // S-corp
+  if(B.profit>=50000){
+    const salary=0.6*B.profit, admin=2500;
+    const ssWages=n(I.wages)+n(I.w2k);
+    const fica = Math.min(salary, Math.max(0, R.ssBase-ssWages))*0.124 + salary*0.029;
+    const net = B.seTax-fica-admin;
+    S.push({t:'Ask about electing S-corp status', save:Math.max(0,net), conf:'low',
+      what:`An LLC can elect to be taxed as an S-corp. You pay yourself a reasonable salary and take the rest as distributions without self-employment tax. With a ${$(salary)} salary (60% of profit, an assumption) and about ${$(admin)} a year for payroll and the extra return, the rough net is ${$(net)}.`,
+      risk:'More paperwork, a separate return, payroll, and state fees. The salary must be reasonable for your work. It also changes your QBI deduction and future Social Security. Below about $60–80k profit it often doesn\'t pay.',
+      when:'Election (Form 2553) by March 15, 2027 to cover all of 2027.', math:`SE tax now ${$(B.seTax)} − payroll tax on salary ${$(fica)} − admin ${$(admin)} = ${$(net)}`});
+  }
+  S.sort((a,b)=>b.save-a.save);
+  // Penalty avoidance always at the end of the money list
+  S.push({t:'Pay on time with safe harbor', save:0, unit:'avoids penalty', conf:'high', id:'sh',
+    what:'Pay the quarterly amounts in the calendar below, or raise the withholding at your job instead (file a new W-4 with an extra amount per paycheck). Withholding counts as if paid evenly through the year, so it can catch you up late in the year.',
+    risk:'The IRS charges interest-like penalties on each late quarter. Your state has its own estimate schedule.', when:'April 15, June 15, Sept 15, 2027 and Jan 18, 2028.', math:''});
+  return S;
+}
+
+/* formatting */
+function $(v){ const s=Math.round(Math.abs(n(v))).toLocaleString('en-US'); return (v<-0.5?'−$':'$')+s; }
+function pct(v){ return (n(v)*100).toFixed(1).replace(/\.0$/,'')+'%'; }
+if(typeof module!=='undefined') module.exports={R,compute,payPlan,strategies,bracketTax};
+</script>
+
+<script>
+const FIELDS=['status','age','spouseAge','kids','otherDeps','stateRate','revenue','expenses','sqft','sehi','sstb','wages','w2k','withholding','covered','interest','qdiv','ltcg','stcg','unrealLoss','budget','hdhp','hsa','salt','mortgage','charity','priorTax','priorHigh'];
+const EXAMPLE={status:'single',age:34,spouseAge:'',kids:0,otherDeps:0,stateRate:4,revenue:70000,expenses:15000,sqft:120,sehi:0,sstb:false,
+  wages:45000,w2k:0,withholding:3600,covered:true,interest:400,qdiv:500,ltcg:1000,stcg:0,unrealLoss:1500,budget:6000,hdhp:'none',hsa:0,
+  salt:4500,mortgage:0,charity:600,priorTax:12000,priorHigh:false};
+const BLANK=Object.fromEntries(FIELDS.map(k=>[k,'']));Object.assign(BLANK,{status:'single',hdhp:'none',sstb:false,covered:false,priorHigh:false});
+const KEY='sept-planner-2027';
+const el=id=>document.getElementById(id);
+let isExample=true;
+
+function read(){ const I={}; for(const k of FIELDS){ const e=el(k); I[k]= e.type==='checkbox'?e.checked:(e.tagName==='SELECT'?e.value:(e.value===''?'':+e.value)); } return I; }
+function write(V){ for(const k of FIELDS){ const e=el(k); if(e.type==='checkbox') e.checked=!!V[k]; else e.value=V[k]??''; } }
+
+function render(){
+  const I=read();
+  el('spouseRow').hidden = I.status!=='mfj';
+  el('exFlag').hidden=!isExample;
+  try{ localStorage.setItem(KEY, JSON.stringify({I,isExample})); }catch(e){}
+  const B=compute(I), P=payPlan(I,B), S=strategies(I,B);
+  // business-only share for set-aside %
+  const noBiz=compute({...I,revenue:0,expenses:0,sqft:0,sehi:0});
+  const bizTax=B.total-noBiz.total, bizPct=B.profit>0?bizTax/B.profit:0;
+
+  el('sTotal').textContent=$(B.total);
+  el('sTotalSub').textContent=`${$(B.fed)} federal · ${$(B.state)} state`;
+  const owe=B.total-P.wh;
+  el('sOwe').textContent=$(Math.max(0,owe));
+  el('sOweSub').textContent=owe<0?`Refund of about ${$(-owe)}`:`After ${$(P.wh)} withheld at work`;
+  el('sMonth').textContent=$(Math.max(0,owe)/12);
+  el('sMonthSub').textContent=B.profit>0?`About ${pct(bizPct)} of business profit`:'';
+  el('sQtr').textContent=P.est>0?$(P.qtr):'$0';
+  el('sQtrSub').textContent=P.est>0?`Federal · ${P.method}`:P.method;
+  el('pctSet').textContent=B.profit>0?pct(Math.ceil(bizPct*100)/100):'25–30%';
+
+  // strategies
+  el('strats').innerHTML=S.map((s,i)=>`<article class="strat">
+    <div class="rank num">${String(i+1).padStart(2,'0')}</div>
+    <h3>${s.t}<span class="chip ${s.conf}">${s.conf==='high'?'High':s.conf==='med'?'Medium':'Low'} confidence</span></h3>
+    <div class="save">${s.save>0?$(s.save):'—'}<small>${s.unit?s.unit:(s.save>0?'est. 2027 saving':'')}</small></div>
+    <div class="body"><p>${s.what}</p>
+      <dl><dt>Risks</dt><dd>${s.risk}</dd><dt>Deadline</dt><dd>${s.when}</dd></dl>
+      ${s.math?`<div class="math">${s.math}</div>`:''}</div></article>`).join('');
+
+  // baseline table
+  const rows=[
+    ['Wages (W-2)', '1040', I.wages],
+    ['Business profit', 'Sch. C', B.profit],
+    ['Interest, dividends, net gains', 'Sch. B/D', n(I.interest)+n(I.qdiv)+B.capInc],
+    ['Half of self-employment tax', 'Sch. 1', -B.halfSE],
+    ...(B.sehiDed?[['Self-employed health insurance','Sch. 1',-B.sehiDed]]:[]),
+    ...(B.hsaDed?[['HSA contributions','8889',-B.hsaDed]]:[]),
+    ['Adjusted gross income (AGI)','1040 L11',B.AGI,'sub'],
+    [B.useItem?'Itemized deductions':'Standard deduction', B.useItem?'Sch. A':'1040', -B.deduction],
+    ...(B.charityStd?[['Charity deduction for non-itemizers','1040',-B.charityStd]]:[]),
+    ...(B.senior?[['Senior deduction (65+)','Sch. 1-A',-B.senior]]:[]),
+    ['Qualified business income deduction','8995',-B.qbiDed],
+    ['Taxable income','1040 L15',B.taxable,'sub'],
+    [`Income tax (top bracket ${pct(B.bracket)})`,'1040',B.incomeTax],
+    ...(B.credApplied+B.refundable?[['Child and dependent credits','8812',-(B.credApplied+B.refundable)]]:[]),
+    [`Self-employment tax (Social Security ${$(B.ssTax)} + Medicare ${$(B.medTax)})`,'Sch. SE',B.seTax],
+    ...(B.addlMed?[['Additional Medicare tax','8959',B.addlMed]]:[]),
+    ...(B.niit?[['Net investment income tax','8960',B.niit]]:[]),
+    ['Federal total','1040',B.fed,'total'],
+    [`State estimate (${n(I.stateRate)}% × AGI)`,'State',B.state],
+    ['Withheld at your job','W-2 Box 2',-P.wh],
+    ['Left to pay for 2027','',B.total-P.wh,'total']
+  ];
+  el('baseline').innerHTML='<thead><tr><th>Line</th><th>Form</th><th style="text-align:right">Amount</th></tr></thead><tbody>'+
+    rows.map(r=>`<tr class="${r[3]||''}"><td>${r[0]}</td><td class="ref">${r[1]}</td><td class="amt">${$(r[2])}</td></tr>`).join('')+'</tbody>';
+
+  // calendar
+  const q=P.est>0?$(P.qtr):'—';
+  const ev=[
+    ['Jan 15, 2027','Last 2026 quarterly estimate due','Form 1040-ES for tax year 2026','',''],
+    ['Feb 1, 2027','Send 1099-NEC forms to contractors you paid $2,000+ in 2026','Collect a W-9 before you pay anyone new','',''],
+    ['Mar 15, 2027','Deadline to elect S-corp status for all of 2027','Only if your CPA recommends it','',''],
+    ['Apr 15, 2027','File your 2026 return. Pay Q1 2027 estimate.','Last day for 2026 IRA and HSA contributions',q,'pay'],
+    ['Jun 15, 2027','Q2 2027 estimate due','Update this planner with January–May totals first',q,'pay'],
+    ['Sep 15, 2027','Q3 2027 estimate due','Check your tax savings account balance',q,'pay'],
+    ['Oct 15, 2027','Extended 2026 returns due','Last day for 2026 SEP contributions if you extended','',''],
+    ['Nov–Dec 2027','Year-end review','Open a Solo 401(k), sell losing investments, pay deductible costs, give to charity','',''],
+    ['Dec 31, 2027','Last day for 2027 trades, gifts and paid expenses','Solo 401(k) must exist by today','',''],
+    ['Jan 18, 2028','Q4 2027 estimate due','Jan 15 is a Saturday and Jan 17 is a federal holiday',q,'pay'],
+    ['Apr 18, 2028','File your 2027 return (expected date)','Last day for 2027 IRA, HSA and Solo 401(k) employer money. The IRS confirms the date each year.',P.balanceApr>0?$(P.balanceApr):'—','pay']
+  ];
+  el('cal').innerHTML=ev.map(e=>`<div class="ev ${e[4]}"><div class="date">${e[0]}</div><div class="what">${e[1]}<small>${e[2]}</small></div><div class="amt">${e[3]}</div></div>`).join('');
+
+  // assumptions
+  const A=[
+    ['Tax figures','2027 federal brackets, deductions and limits from IRS Rev. Proc. 2026-35 and Notice 2026-66. IRA deduction phase-outs come from secondary summaries of the notice.'],
+    ['Business type','Sole proprietor or single-member LLC on Schedule C, cash method, no employees, actively run by you.'],
+    ['QBI deduction','Assumes no W-2 wages paid and no business property. Above the threshold it phases out over the range.'],
+    ['State tax','A flat percentage of AGI. Real state rules (brackets, credits, local tax) differ. Your state sets its own estimate dates.'],
+    ['Not modeled','AMT, Earned Income Tax Credit, education and energy credits, child-care credit, tips and overtime deductions, rental income, depreciation, net operating losses, multi-state income.'],
+    ['Safe harbor',P.method+'. '+(I.priorTax===''?'Add your 2026 total tax for a lower, guaranteed-safe payment.':'')],
+    ['Your inputs',isExample?'Example numbers are loaded. Replace them with your own.':'Your own entries. Estimates are only as good as these numbers.']
+  ];
+  el('assume').innerHTML='<tbody>'+A.map(a=>`<tr><th scope="row" style="width:150px">${a[0]}</th><td>${a[1]}</td></tr>`).join('')+'</tbody>';
+
+  // CPA questions
+  const Q=['Is my business profit and expense list complete, and do any costs need receipts I don\'t have?',
+    'Which retirement plan fits me: Solo 401(k), SEP-IRA, or Roth? Should I use pre-tax or Roth at my bracket?',
+    'Should I make quarterly estimates, or raise withholding at my job instead?',
+    'How does my state tax my business, and what are its estimate dates?'];
+  if(B.profit>=50000) Q.push('At my profit, would an S-corp election save money after payroll and filing costs?');
+  if(n(I.sqft)>0) Q.push('Does my home office qualify, and is the simplified or actual-expense method better for me?');
+  if(n(I.ltcg)||n(I.qdiv)||n(I.unrealLoss)) Q.push('Should I harvest losses, or gains in the 0% band, this year?');
+  if(n(I.kids)) Q.push('Do I qualify for the child and dependent care credit or the Earned Income Tax Credit?');
+  Q.push('Do any of the new 2025 law deductions (tips, overtime, car-loan interest, seniors) apply to me?');
+  el('cpa').innerHTML=Q.map(x=>`<li>${x}</li>`).join('');
+}
+
+el('f').addEventListener('input',()=>{isExample=false;render();});
+el('f').addEventListener('change',()=>{isExample=false;render();});
+el('btnExample').addEventListener('click',()=>{write(EXAMPLE);isExample=true;render();});
+el('btnClear').addEventListener('click',()=>{write(BLANK);isExample=false;render();});
+(function boot(){
+  let saved=null; try{ saved=JSON.parse(localStorage.getItem(KEY)||'null'); }catch(e){}
+  if(saved&&saved.I){ write(saved.I); isExample=!!saved.isExample; } else { write(EXAMPLE); isExample=true; }
+  render();
+})();
+</script>

@@ -1,0 +1,718 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="soft" data-ground="sage" data-buttons="pill" data-motion>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Taxplan: 2027 tax planner for the self-employed</title>
+<meta name="description" content="Enter your business income, job and savings to get a 2027 tax estimate, four quarterly payment dates and the moves that lower the bill.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Taxplan: 2027 tax planner for the self-employed">
+<meta property="og:description" content="Your 2027 tax estimate, quarterly payments and ranked savings moves, built from the IRS figures for 2027.">
+<meta property="og:url" content="https://taxplan.unijv.com/">
+<meta property="og:image" content="https://taxplan.unijv.com/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#ffffff">
+<link rel="canonical" href="https://taxplan.unijv.com/">
+<meta name="site-kind" content="software">
+<meta name="page-type" content="software">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400..700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/system.css">
+<link rel="stylesheet" href="assets/ui/cards.css">
+<link rel="stylesheet" href="assets/motion/motion.css">
+<link rel="stylesheet" href="assets/layout/layout.css">
+<link rel="stylesheet" href="assets/icons/icon.css">
+<style>
+:root {
+  --p-bg: #ffffff; --p-surface: #f4f4f4; --p-ink: #111111; --p-muted: #6b6b6b;
+  --p-accent: #1a4be0; --p-accent-ink: #ffffff; --p-action: #1a4be0; --p-action-ink: #ffffff;
+  --p-inv-bg: #111111; --p-inv-surface: #1e1e1e; --p-inv-ink: #ffffff; --p-inv-muted: #9a9a9a;
+  --p-inv-accent: #ffffff; --p-inv-accent-ink: #111111; --p-inv-action: #ffffff; --p-inv-action-ink: #111111;
+  --font-display: "Familjen Grotesk", system-ui, sans-serif;
+  --font-text: "Familjen Grotesk", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 400;
+  --display-tracking: -0.03em;
+  --display-tracking-xl: -0.04em;
+}
+</style>
+<link rel="stylesheet" href="assets/ui/base.css">
+<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+<link rel="modulepreload" href="assets/moments/moments.js">
+<link rel="modulepreload" href="assets/moments/lib.js">
+<link rel="modulepreload" href="assets/moments/line-carries-colour/moment.js">
+<!-- page CSS: only inside the visuals (the planner window, the hero's plan window, the quarter cards) -->
+<style>
+  .num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+  /* the hero: the plan window on the lit sage ground, cut by the frame's right and foot, one card with the result */
+  .hero__art { background: radial-gradient(70% 60% at 18% 12%, color-mix(in oklab, var(--ground-surface) 80%, white), transparent 70%), var(--ground-bg); }
+  .hero__proof { font-size: var(--t-small); color: var(--muted); }
+  .pw { --s-ink: #111111; --s-mute: #5f5f5f; --s-line: #e4e4e4; background: #ffffff; color: var(--s-ink); border-radius: var(--r-md); box-shadow: 0 0 0 1px rgb(0 0 0 / .06), 0 24px 48px -28px rgb(0 0 0 / .4); font: 400 14px/1.4 var(--font-text); overflow: hidden; }
+  /* a white window on a white page: it stays whole inside the frame, never cut by its edge */
+  .hero__art { --ly-cut-room: 24px; }
+  .hero__art > .pw { width: calc(100% - 2 * var(--s-8)); }
+  @media (max-width: 1023px) { .hero__art > .pw { width: calc(100% - 2 * var(--s-6)); } }
+  .pw__bar { display: flex; gap: 12px; justify-content: space-between; padding: 14px var(--ly-cut-room) 14px 24px; border-bottom: 1px solid var(--s-line); color: var(--s-mute); font-size: 13px; }
+  .pw__bar b { color: var(--s-ink); font-weight: 500; }
+  .pw__in { padding: 22px var(--ly-cut-room) 28px 24px; display: grid; gap: 22px; }
+  .pw__total { display: grid; gap: 4px; color: var(--s-mute); }
+  .pw__total b { font: 400 52px/1 var(--font-text); letter-spacing: -0.04em; font-variant-numeric: tabular-nums; color: var(--s-ink); }
+  .pw__split { display: flex; gap: 3px; height: 12px; }
+  .pw__split i { flex: 1 1 0; min-width: 0; border-radius: 3px; background: #1a4be0; } .pw__split i:nth-child(2) { background: #7893ec; } .pw__split i:nth-child(3) { background: #c3d0f8; }
+  .pw__key { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 8px; margin: 10px 0 0; }
+  .pw__key div { display: grid; gap: 2px; } .pw__key dt { color: var(--s-mute); font-size: 13px; } .pw__key dd { margin: 0; font-weight: 500; }
+  .pw__key dt::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 2px; background: #1a4be0; } .pw__key div:nth-child(2) dt::before { background: #7893ec; } .pw__key div:nth-child(3) dt::before { background: #c3d0f8; }
+  .pw__rows { list-style: none; margin: 0; padding: 0; }
+  .pw__rows li { display: flex; justify-content: space-between; gap: 12px; padding: 13px 0; border-top: 1px solid var(--s-line); }
+  .pw__rows b { font-weight: 500; }
+  .hero__art > .pw-card { left: var(--s-6); bottom: var(--s-6); width: 300px; z-index: 2; padding: 18px 20px; display: grid; gap: 4px; background: #1a4be0; color: #ffffff; border-radius: var(--r-md); box-shadow: 0 20px 40px -20px rgb(10 30 100 / .55); font-size: 14px; }
+  .pw-card b { font: 400 34px/1.1 var(--font-text); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  .menu-fig { display: grid; place-content: center; gap: 2px; text-align: center; color: var(--ground-ink); background: var(--ground-bg); }
+  .menu-fig b { font: 400 32px/1.1 var(--font-text); letter-spacing: -0.03em; }
+  @media (max-width: 639px) and (max-height: 799px) { .pw__rows { display: none; } }
+  /* a short screen: two payments, so the card never covers a date */
+  @media (min-width: 640px) and (max-width: 1279px) and (max-height: 1100px), (min-width: 1280px) and (max-height: 860px) { .pw__rows li:nth-child(n+3) { display: none; } }
+  @media (min-width: 1024px) and (max-height: 740px) { .pw__rows { display: none; } }
+  @media (min-width: 1024px) and (max-height: 680px) { .pw-card span:last-child { display: none; } }
+  @media (max-width: 1279px) { .pw__key dt { font-size: 12px; white-space: nowrap; } }
+  @media (max-width: 1023px) { .hero__art > .pw-card { left: var(--s-4); bottom: var(--s-4); } }
+  @media (max-width: 359px) { .nav:not(.is-open) .nav__actions { display: none; } }
+  @media (max-width: 639px) { .qcard__head h3 { font-size: 18px; } }
+  /* a phone: these two run about 1.6 screens, so they take two and spread their blocks down them, no empty foot */
+  @media (max-width: 639px) {
+    #quarters > .wrap, #faq > .wrap { display: flex; flex-direction: column; }
+    #planner > .wrap { display: flex; flex-direction: column; } #planner .app { flex: 1 0 auto; }
+    html[data-buttons="pill"] .btn-row > .btn--secondary { text-decoration: none; }
+    #breakdown > .wrap, #benefits > .wrap { display: flex; flex-direction: column; }
+    #breakdown .wrap > .grid, #benefits .wrap > .grid { flex: 1 0 auto; grid-template-rows: auto 1fr; }
+    #breakdown .ui-sheet, #benefits .ui-sheet { display: flex; flex-direction: column; }
+    #benefits .ben { flex: 1; display: grid; align-content: space-evenly; }
+    #breakdown .sheet__rows { flex: 1; display: grid; align-content: stretch; }
+    #breakdown .sheet__rows li { align-items: center; }
+    #quarters #qgrid, #faq .wrap > .grid { flex: 1 0 auto; align-content: space-between; }
+  }
+  @media (max-width: 639px) {
+    .pw__bar { padding: 10px var(--ly-cut-room) 10px 16px; } .pw__in { padding: 14px var(--ly-cut-room) 14px 16px; gap: 14px; }
+    .pw__total b { font-size: 36px; } .pw__rows li { padding: 9px 0; } .pw__rows li:nth-child(n+2) { display: none; }
+    .hero__art { --ly-cut-room: 16px; } .hero__art > .pw { width: calc(100% - 2 * var(--s-4)); }
+  }
+  .ben__in { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3) var(--s-4); }
+  .ben__chk { grid-column: 1 / -1; display: flex; align-items: center; gap: var(--s-3); min-height: 44px; cursor: pointer; }
+  .ben__chk + .ben__chk { margin-top: calc(-1 * var(--s-3)); }
+  .ben__chk input { width: 20px; height: 20px; flex: none; margin: 0; accent-color: var(--action); }
+  .ben { padding: 0 var(--s-5); }
+  .ben details { border-bottom: 1px solid var(--line); }
+  .ben details:last-child { border-bottom: 0; }
+  .ben summary { display: grid; grid-template-columns: 1fr auto; gap: 0 var(--s-4); align-items: center; min-height: 48px; padding: 8px 0; cursor: pointer; list-style: none; }
+  .ben summary::-webkit-details-marker { display: none; }
+  .ben summary b { font-weight: 500; }
+  .ben summary b::after { content: "+"; margin-left: var(--s-2); color: var(--muted); font-family: var(--font-mono); }
+  .ben details[open] summary b::after { content: "\2212"; }
+  .ben summary:hover b { text-decoration: underline; text-underline-offset: 3px; }
+  .ben__s { font-size: 14px; color: var(--muted); text-align: right; }
+  .ben [data-s="yes"] .ben__s { color: var(--ink); font-weight: 600; }
+  .ben__more { display: grid; gap: var(--s-2); padding: 0 0 var(--s-4); font-size: 15px; line-height: 1.5; }
+  .ben__more p { margin: 0; }
+  .ask { margin-top: var(--s-5); padding-top: var(--s-5); border-top: 1px solid var(--line); display: grid; gap: var(--s-3); justify-items: start; }
+  .ask h3, .ask p { margin: 0; }
+  .ask h3 { font: 500 var(--t-lead)/1.4 var(--font-text); letter-spacing: 0; }
+  .ask a[href^="tel"], .gd a[href^="tel"] { white-space: nowrap; }
+  .ask p a { text-decoration: underline; text-underline-offset: 3px; }
+  .scope { margin-top: var(--s-4); }
+  .scope__cols { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-5); padding: var(--s-5); }
+  .scope__cols h3 { margin: 0 0 var(--s-2); color: var(--muted); }
+  .scope__cols ul { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--s-2); font-size: var(--t-small); }
+  .scope__cols li { padding-left: 18px; position: relative; }
+  .scope__cols div:first-child li::before { content: "✓"; position: absolute; left: 0; color: var(--accent); }
+  .scope__cols div:last-child li::before { content: "–"; position: absolute; left: 0; color: var(--muted); }
+  .planwin__bar { display: flex; align-items: center; gap: var(--s-3); padding: var(--s-4) var(--s-5); border-bottom: 1px solid var(--line); font-size: var(--t-small); color: var(--muted); }
+  /* the planner: one app window, inputs left, the live plan right */
+  .app.ui { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); margin-top: var(--s-7); background: var(--bg); border: 1px solid var(--line); border-radius: var(--r-lg); }
+  .app > .app__pane { position: relative; min-width: 0; min-height: 0; padding: var(--s-6); display: flex; flex-direction: column; gap: var(--s-5); }
+  .app.ui { overflow: hidden; }
+  .app > .app__pane + .app__pane { border-left: 1px solid var(--line); background: var(--surface); }
+  .app .pstat:not(.pstat--lead), .app .topmove { background: var(--bg); }
+  .app .tabs { gap: var(--s-1); }
+  .app .tab { min-height: 36px; padding: 0 var(--s-3); font-size: var(--t-small); }
+  .app [role="tabpanel"] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4); align-content: start; }
+  .app .field input, .app .field select { height: 44px; }
+  .app .field .num { text-align: right; }
+  .app .check { display: flex; gap: var(--s-2); align-items: flex-start; font-size: var(--t-small); grid-column: 1 / -1; }
+  .app .check input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--accent); }
+  .costs { grid-column: 1 / -1; display: grid; }
+  .costs__row { display: grid; grid-template-columns: minmax(0, 1fr) 92px 72px 88px; gap: var(--s-2); align-items: center; padding-block: var(--s-1); border-top: 1px solid var(--line); }
+  .costs__head { border-top: 0; padding-top: 0; }
+  .costs__head span + span, .costs__row > b, .costs__fix { text-align: right; }
+  .costs__name { font-size: var(--t-small); line-height: 1.3; }
+  .costs__name small { display: block; color: var(--muted); }
+  .costs__row input { height: 32px; width: 100%; text-align: right; }
+  .costs__row > b { font-weight: 500; font-variant-numeric: tabular-nums; }
+  .costs__fix { font-size: var(--t-small); color: var(--muted); }
+  .costs__total { grid-template-columns: minmax(0, 1fr) auto; font-weight: 600; }
+  .costs__note { margin-top: var(--s-1); }
+  .costs__tip { margin-top: var(--s-2); padding: var(--s-2) var(--s-3); background: var(--surface, var(--bg)); border-left: 2px solid var(--accent); }
+  .biz__note { grid-column: 1 / -1; margin: 0; }
+  .costs__nm { height: 30px; width: 100%; padding: 0 var(--s-2); font: inherit; font-size: var(--t-small); border: 1px solid var(--line); border-radius: var(--r-sm, 4px); background: var(--bg); color: var(--ink); }
+  .costs__name .costs__x { margin-left: var(--s-2); padding: 0 var(--s-1); border: 0; background: none; color: var(--muted); cursor: pointer; font-size: var(--t-small); text-decoration: underline; }
+  .ideas { display: flex; flex-wrap: wrap; gap: var(--s-2); padding-block: var(--s-3); border-top: 1px solid var(--line); }
+  .ideas h4 { width: 100%; margin: var(--s-2) 0 0; font-size: var(--t-small); font-weight: 500; color: var(--muted); }
+  .chip { font: inherit; font-size: 12px; line-height: 1.2; padding: 6px 10px; min-height: 28px; border: 1px solid var(--line); border-radius: 99px; background: var(--bg); color: var(--ink); cursor: pointer; }
+  .chip:hover { border-color: var(--accent); }
+  .chip--no { color: var(--muted); }
+  .wo__kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-3); }
+  .wo__kpis div { display: grid; gap: var(--s-1); }
+  .wo__kpis b { font: 500 26px/1.2 var(--font-text); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .wo__kpis { margin-bottom: var(--s-3); }
+  .wo__rules { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--s-3); color: var(--ink); }
+  .wo__rules li { padding-top: var(--s-3); border-top: 1px solid var(--line); }
+  .wo__scroll { overflow: auto; max-height: 600px; padding: 0 var(--s-5) var(--s-5); }
+  table.wo { width: 100%; border-collapse: collapse; font-size: var(--t-small); }
+  .wo th, .wo td { padding: var(--s-2); text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .wo th:first-child, .wo td:first-child { text-align: left; white-space: normal; }
+  .wo th { position: sticky; top: 0; background: var(--surface); color: var(--muted); font-weight: 500; }
+  .wo td small { display: block; color: var(--muted); }
+  .wo tfoot td { font-weight: 600; border-top: 2px solid var(--ink); border-bottom: 0; }
+  .wo .zero td { color: var(--muted); }
+  @media (max-width: 479px) { .wo .wo__mid { display: none; } .wo th, .wo td { padding-inline: var(--s-1); } }
+  @media (max-width: 639px) { .wo .wo__opt { display: none; } .wo__scroll { max-height: none; padding-inline: var(--s-3); } .wo__kpis b { font-size: 18px; } }
+  #k1099Note { color: var(--ink); padding: var(--s-2) var(--s-3); border-left: 2px solid var(--accent); }
+  .biz__tools { grid-column: 1 / -1; }
+  .veh__out { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: var(--s-1) var(--s-3); padding: var(--s-3) 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .veh__out b { font-size: var(--t-h3, 1.5rem); font-weight: 500; }
+  .veh__out .t-small { grid-column: 1 / -1; }
+  @media (min-width: 1024px) {
+    #costlist { max-height: 184px; overflow-y: auto; overscroll-behavior: contain; padding-right: var(--s-2); border-bottom: 1px solid var(--line);
+      mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent); }
+    #costlist:focus-within, #costlist.is-end { mask-image: none; }
+  }
+  @media (max-width: 639px) {
+    .costs__row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .costs__row .costs__name { grid-column: 1 / -1; }
+    .costs__head { display: none; }
+    .costs__total { grid-template-columns: minmax(0, 1fr) auto; }
+  }
+  .app__tools { display: flex; gap: var(--s-2) var(--s-4); align-items: center; flex-wrap: wrap; margin-top: auto; }
+  .app__tools .link { font-size: var(--t-small); }
+  .app__msg { flex-basis: 100%; color: var(--muted); }
+  .app__msg:empty { display: none; }
+  .print-head { display: none; }
+  /* statement import: a dialog over the page */
+  .imp { width: min(980px, calc(100vw - 32px)); max-height: calc(100vh - 32px); padding: 0; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--p-bg); color: var(--p-ink); }
+  .imp::backdrop { background: rgb(15 25 30 / .55); }
+  .imp__in { display: flex; flex-direction: column; max-height: calc(100vh - 34px); }
+  .imp__head { padding: var(--s-5) var(--s-5) var(--s-2); }
+  .imp__title { font-size: var(--t-h3, 1.5rem); margin: 0 0 var(--s-1); }
+  .imp__bar { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-5); align-items: center; padding: 0 var(--s-5) var(--s-3); }
+  .imp__opt { display: inline-flex; gap: var(--s-2); align-items: center; }
+  .imp__opt select { height: 32px; font: inherit; border: 1px solid var(--line); border-radius: 4px; background: var(--p-bg); color: var(--p-ink); }
+  .imp__scroll { overflow: auto; flex: 1; min-height: 160px; padding: 0 var(--s-5); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .imp__table td:nth-child(2) { white-space: normal; text-align: left; word-break: break-word; }
+  .imp__table th:nth-child(2) { text-align: left; }
+  .imp__table select { width: 100%; max-width: 230px; height: 32px; font: inherit; font-size: var(--t-small); border: 1px solid var(--line); border-radius: 4px; background: var(--p-bg); color: var(--p-ink); }
+  .imp__table tr.is-check td { background: color-mix(in srgb, var(--p-action) 9%, transparent); }
+  .imp__table .in { color: var(--p-action); font-weight: 500; }
+  .imp__foot { display: grid; gap: var(--s-3); padding: var(--s-4) var(--s-5) var(--s-5); }
+  .imp__foot p { margin: 0; }
+  .imp__btns { display: flex; gap: var(--s-4); align-items: center; flex-wrap: wrap; }
+  .imp__btns .link { border: 0; background: none; padding: var(--s-2) 0; font: inherit; color: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  /* 3-step guide */
+  .gd__open { font: inherit; color: var(--p-action); text-decoration: underline; text-underline-offset: 3px; border: 0; background: none; padding: 0; cursor: pointer; font-weight: 500; }
+  .gd__steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-3); list-style: none; margin: 0 0 var(--s-4); padding: 0; counter-reset: gd; }
+  .gd__steps li { counter-increment: gd; padding-top: var(--s-2); border-top: 2px solid var(--line); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .gd__steps li::before { content: counter(gd) "  "; font-variant-numeric: tabular-nums; }
+  .gd__steps li.is-done { border-top-color: var(--p-ink); color: var(--p-ink); }
+  .gd__steps li.is-on { border-top-color: var(--p-action); color: var(--p-ink); font-weight: 500; }
+  .gd__body { padding-block: var(--s-2); }
+  .gd__body h3 { font-size: var(--t-small); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: var(--s-4) 0 var(--s-1); font-weight: 500; }
+  .gd__row { display: grid; grid-template-columns: minmax(0, 1fr) 220px 92px; gap: var(--s-2) var(--s-3); align-items: center; padding: var(--s-2) 0; border-bottom: 1px solid var(--line); }
+  .gd__row > label, .gd__row > .gd__nm { display: grid; gap: 2px; font-size: var(--t-body, 1rem); }
+  .gd__row small { color: var(--muted); font-size: var(--t-small); line-height: 1.35; }
+  .gd__amt { display: grid; grid-template-columns: minmax(0, 1fr) 96px; gap: 6px; }
+  .gd__row input, .gd__row select { height: 40px; min-width: 0; font: inherit; border: 1px solid var(--line); border-radius: 4px; background: var(--p-bg); color: var(--p-ink); padding: 0 8px; }
+  .gd__row input.num { text-align: right; }
+  .gd__row input:disabled { opacity: .5; }
+  .gd__pct { font-size: var(--t-small); color: var(--muted); text-align: right; }
+  /* restored plan, or undo: one bar at the foot of the screen */
+  .note { position: fixed; z-index: 60; left: 50%; bottom: 16px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 32px); display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s-4); padding: 4px 8px 4px 20px; background: var(--p-inv-bg); color: var(--p-inv-ink); border-radius: var(--r-md); font-size: var(--t-small); box-shadow: 0 16px 32px -16px rgb(0 0 0 / .5); }
+  .note[hidden] { display: none; }
+  .note > span:first-child { padding-block: 8px; }
+  .note__acts { display: flex; gap: var(--s-4); }
+  .note button { min-height: 44px; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+  .note__acts button { padding: 0; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+  .note__x { width: 44px; display: grid; place-items: center; margin-left: auto; } .note__x svg { width: 14px; height: 14px; }
+  .note button:focus-visible { outline: 2px solid var(--p-inv-ink); outline-offset: -4px; }
+  .gd__tools { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-4); align-items: center; margin: var(--s-2) 0; }
+  .gd__tools .link, .gd__x { border: 0; background: none; padding: 0; font: inherit; font-size: var(--t-small); color: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  .gd__x { color: var(--muted); justify-self: start; }
+  .gd__kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3); margin: var(--s-3) 0; }
+  .gd__kpis div { border: 1px solid var(--line); border-radius: var(--r-md, 8px); padding: var(--s-3) var(--s-4); display: grid; gap: 2px; }
+  .gd__kpis b { font-size: 1.6rem; font-variant-numeric: tabular-nums; }
+  .gd__kpis .is-lead { background: var(--p-action); border-color: var(--p-action); color: var(--p-bg); }
+  .gd__kpis .is-lead span { color: inherit; opacity: .85; }
+  .gd__kpis span { font-size: var(--t-small); color: var(--muted); }
+  @media (max-width: 639px) {
+    .gd__row { grid-template-columns: minmax(0, 1fr) 76px; }
+    .gd__row > label, .gd__row > .gd__nm { grid-column: 1 / -1; }
+    .gd__amt { grid-template-columns: minmax(0, 1fr) 108px; }
+    .gd__amt select { padding: 0 4px; }
+    .gd__kpis { grid-template-columns: minmax(0, 1fr); }
+    .gd__steps { gap: var(--s-2); font-size: 12px; }
+  }
+  @media (max-width: 639px) { .imp { width: 100vw; max-width: 100vw; max-height: 100dvh; border-radius: 0; } .imp__in { max-height: 100dvh; } .imp__date { display: none; } .imp__table td:first-child { display: none; } .imp__head, .imp__bar, .imp__scroll, .imp__foot { padding-inline: var(--s-4); } }
+  .pstats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4); }
+  .pstat { padding: var(--s-4) var(--s-5); border: 1px solid var(--line); border-radius: var(--r-md); display: grid; gap: var(--s-1); background: var(--surface); }
+  .pstat--lead { background: var(--action); color: var(--action-ink); border-color: var(--action); }
+  .pstat.pstat--lead .t-label, .pstat.pstat--lead small { color: inherit; opacity: 1; }
+  .pstat b { font: 500 30px/1.1 var(--font-text); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .pstat .t-label { color: var(--muted); }
+  .pstat small { font-size: var(--t-small); opacity: .85; }
+  .paylist { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-3); }
+  .paylist li { display: grid; gap: var(--s-1); padding-top: var(--s-3); border-top: 2px solid var(--accent); font-size: var(--t-small); }
+  .paylist b { font: 500 18px/1.2 var(--font-mono); }
+  .topmove { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s-4); align-items: baseline; padding: var(--s-4) var(--s-5); border: 1px solid var(--line); border-radius: var(--r-md); }
+  .topmove b { font: 500 20px/1 var(--font-mono); color: var(--accent); }
+  /* the quarter cards */
+  .qcard { display: flex; flex-direction: column; gap: var(--s-4); padding: var(--s-6) var(--s-5); border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); min-width: 0; }
+  .qcard__head { display: grid; gap: var(--s-1); }
+  .qcard__head span { font: 500 var(--t-label)/1 var(--font-mono); color: var(--muted); }
+  .qcard__pay { display: grid; gap: var(--s-1); padding: var(--s-4); border-radius: var(--r-md); background: var(--bg); }
+  .qcard__pay b { font: 500 26px/1.1 var(--font-text); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .qcard ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-3); font-size: var(--t-body); }
+  .qcard li { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: var(--s-2); }
+  .qcard li span { font: 500 var(--t-label)/1.6 var(--font-mono); color: var(--muted); }
+  /* the ranked moves and the breakdown, each a window of the planner */
+    .app .tab[aria-selected="true"] { background: var(--action); color: var(--action-ink); border-color: var(--action); }
+  .ui-sheet { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; }
+  .ui-sheet .planwin__bar { background: var(--bg); }
+  .ui-sheet:has(.moves) { min-height: 600px; }
+  .moves { list-style: none; margin: 0; padding: var(--s-4) var(--s-6); display: grid; gap: var(--s-2); }
+  .moves li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s-1) var(--s-4); padding-block: var(--s-3); border-bottom: 1px solid var(--line); }
+  .moves li:last-child { border-bottom: 0; }
+  .moves b { font: 500 18px/1.3 var(--font-text); font-variant-numeric: tabular-nums; text-align: right; }
+  .moves small { grid-column: 1 / -1; color: var(--muted); font-size: var(--t-small); }
+  .moves .bar { grid-column: 1 / -1; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+  .moves .bar i { display: block; height: 100%; background: var(--accent); }
+  .sheet__link { margin: auto var(--s-6) var(--s-6); align-self: flex-start; }
+  .sheet__rows { padding: var(--s-4) var(--s-6); }
+  .rows.sheet__rows > li { padding-block: var(--s-4); }
+  .rows.sheet__rows small { display: inline; margin: 0 0 0 var(--s-2); }
+  @media (max-width: 639px) { .planwin__rows small { display: none; } .planwin__rows li { padding-block: var(--s-3); } .rows.sheet__rows small { display: block; margin: 0; } }
+  .qcard__link { margin-top: auto; align-self: flex-start; }
+  .rows__value.num { font-weight: 500; }
+  .rows small { display: block; color: var(--muted); font-weight: 400; font-size: var(--t-small); margin-top: var(--s-1); }
+  .rows--tight > li { padding-block: var(--s-3); }
+  .rows--tight .is-total { font-weight: 500; }
+  @media (min-width: 1024px) and (max-width: 1279px) { .app.ui { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+  @media (max-width: 1023px) {
+    .app.ui { grid-template-columns: minmax(0, 1fr); }
+    .app > .app__pane + .app__pane { border-left: 0; border-top: 1px solid var(--line); }
+    .paylist { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (min-width: 640px) and (max-width: 1023px) { #qgrid > .qcard { grid-column: span 6; } }
+  @media (min-width: 640px) and (max-width: 1023px) and (max-height: 1100px) { #planner, #quarters { --h: 2; } }
+  @media (min-width: 1024px) and (max-width: 1279px) { #quarters { --h: 2; } }
+  @media (max-width: 639px) {
+    .qcard__pay .t-small { display: none; }
+    .app > .app__pane { padding: var(--s-5) var(--s-4); }
+    .app [role="tabpanel"] { grid-template-columns: minmax(0, 1fr); }
+    .pstats { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .pstat b { font-size: 22px; }
+    #planner .paylist, #planner .pstat small { display: none; }
+    .qcard { padding: var(--s-5) var(--s-4); gap: var(--s-3); }
+    .qcard li:nth-child(n+3) { display: none; }
+    .qcard__pay { padding: var(--s-3); }
+    .qcard__head span { display: none; }
+  }
+</style>
+<style id="printCss" media="print">
+  /* Print or save as PDF: the plan, quarters, savings, write-offs and breakdown on white paper. */
+  @page { margin: 14mm; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  html, body, main, main > section, .ground-inverse, .ui, .ui-sheet, .planwin__bar, .qcard, .app.ui, .app > .app__pane { background: #fff !important; color: #111 !important; box-shadow: none !important; }
+  .ground-inverse { --ink: #111; --muted: #555; --line: #ccc; --bg: #fff; --surface: #f3f3f3; }
+  main * { opacity: 1 !important; transform: none !important; clip-path: none !important; filter: none !important; }
+  .mo-lc__stage, .note, header.nav, .skip-link, a[href="#top"].skip, .hero, #faq, footer.closing, .app__pane--list, .app__tools, .sheet__link, #btnCopy, .qcard__link, .topmove a, canvas, .imp { display: none !important; }
+  .print-head { display: grid !important; gap: 4px; margin: 0 0 12px; padding: 0 0 8px; border-bottom: 1px solid #999; font-size: 10pt; color: #333; }
+  .print-head b { font-size: 16pt; color: #111; }
+  main > section { min-height: 0 !important; height: auto !important; padding-block: 10px 18px !important; }
+  main > section h2 { font-size: 18pt !important; }
+  .app.ui { display: block !important; margin-top: 8px !important; border: 0 !important; }
+  .app > .app__pane { padding: 0 !important; border: 0 !important; }
+  .grid { display: block !important; }
+  .grid > * { margin-bottom: 8px; }
+  #qgrid { display: grid !important; grid-template-columns: 1fr 1fr; gap: 10px; }
+  #qgrid > .qcard { grid-column: auto !important; }
+  .qcard { border: 1px solid #bbb !important; }
+  .qcard, .moves li, .wo tr, .rows li, .pstat { break-inside: avoid; }
+  .wo__scroll, #costlist { max-height: none !important; overflow: visible !important; }
+  .wo .wo__opt, .wo .wo__mid { display: table-cell !important; }
+  .wo th { position: static !important; background: #fff !important; }
+  a { color: inherit !important; text-decoration: none !important; }
+  .wrap { padding-inline: 0 !important; max-width: none !important; }
+  .pstat, .pstat--lead { background: #fff !important; color: #111 !important; border: 1px solid #bbb !important; }
+  .pstat *, .pstat--lead * { color: #111 !important; }
+  .paylist li { border-top-color: #111 !important; }
+  .moves .bar { display: none !important; }
+</style>
+</head>
+<body>
+<!-- type: software (a fintech web tool: a 2027 tax planner for sole proprietors)
+     deal (second redesign, 2026-12-21): hero collage, nav nav-mega, close close-type, footer footer-columns,
+           rhythm surface-pairs (one grey band: #quarters), buttons pill, mark arc, radius soft, ground sage (hero frame),
+           palette white-link-blue (a white tax form filled in with a blue pen), type familjen (Familjen Grotesk + IBM Plex Mono; chivo was dealt first and failed hero-lines),
+           no shader effect: the page stays light on any browser
+     moments: line-carries-colour on #quarters -->
+<header class="nav">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Skip to content</a>
+    <a class="nav__logo" href="#top"><span class="mark" data-mark="arc" aria-hidden="true"></span>Taxplan</a>
+    <nav class="nav__links" aria-label="Main">
+      <div class="nav__item">
+        <a class="nav__link" href="#planner">Your plan <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <div class="nav__menu">
+          <div class="wrap grid">
+            <div class="menu-col span-3"><p class="t-label">Plan</p><a href="#planner">Your numbers<span>Income, costs and savings</span></a><a href="#quarters">Quarters<span>Four payments and their jobs</span></a></div>
+            <div class="menu-col span-3"><p class="t-label">Results</p><a href="#moves">Savings<span>Moves ranked by dollars saved</span></a><a href="#writeoffs">Write-offs<span>What each cost saves you</span></a><a href="#breakdown">Breakdown<span>Your return, line by line</span></a></div>
+            <a class="menu-card span-3 start-10" href="#planner">
+              <div class="panel menu-fig" aria-hidden="true"><b data-h="monthly">$1,505</b><span>a month</span></div>
+              <span class="t-card">What to set aside</span>
+              <span class="t-small muted">Worked out from your own numbers</span>
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="nav__item"><a class="nav__link" href="#quarters">Quarters</a></div>
+      <div class="nav__item"><a class="nav__link" href="#benefits">Benefits</a></div>
+      <div class="nav__item"><a class="nav__link" href="#faq">Questions</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--primary" href="#planner">Build my 2027 plan</a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+  <div class="print-head" aria-hidden="true"><b>Taxplan: your 2027 tax plan</b><span id="printDate"></span><span>An estimate built on the published 2027 federal figures, not tax advice. Have a CPA or enrolled agent check it before you pay or file.</span></div>
+  <section class="hero hero--collage" data-enter aria-labelledby="hero-h">
+    <div class="wrap"><div class="hero-text grid hero__grid">
+      <div class="hero__text span-5">
+        <h1 id="hero-h">2027 tax planner for the self-employed</h1>
+        <p class="hero__lead">Type what you earn and spend. Get your 2027 tax, four payment dates and the moves that cut the bill.</p>
+        <div class="btn-row"><a class="btn btn--primary" href="#planner">Build my 2027 plan</a><a class="btn btn--secondary" href="#quarters">See the quarterly plan</a></div>
+        <p class="hero__proof">Free, no account. Built on the IRS figures for 2027.</p>
+      </div>
+      <div class="hero__art span-6 start-7" role="img" aria-label="A 2027 plan: the year's tax, how it splits, the four payments with their dates, and what to set aside each month">
+        <div class="ly-piece ly-piece--main pw" aria-hidden="true">
+          <div class="pw__bar"><b>2027 plan</b><span data-h="who">Single, 4% state tax</span></div>
+          <div class="pw__in">
+            <div class="pw__total"><span>2027 tax, federal and state</span><b data-h="total">$21,658</b></div>
+            <div><div class="pw__split"><i data-w="inc" style="flex-grow:46"></i><i data-w="se" style="flex-grow:36"></i><i data-w="st" style="flex-grow:18"></i></div>
+              <dl class="pw__key"><div><dt>Income tax</dt><dd class="num" data-h="inc">$9,966</dd></div><div><dt>Self-employment</dt><dd class="num" data-h="se">$7,771</dd></div><div><dt>State</dt><dd class="num" data-h="st">$3,921</dd></div></dl></div>
+            <ul class="pw__rows">
+              <li><span>Apr 15, 2027</span><b class="num" data-h="q">$2,100</b></li>
+              <li><span>Jun 15, 2027</span><b class="num" data-h="q">$2,100</b></li>
+              <li><span>Sep 15, 2027</span><b class="num" data-h="q">$2,100</b></li>
+              <li><span>Jan 18, 2028</span><b class="num" data-h="q">$2,100</b></li>
+            </ul>
+          </div>
+        </div>
+        <div class="ly-piece pw-card" aria-hidden="true"><span>Set aside each month</span><b data-h="monthly">$1,505</b><span>in a tax savings account</span></div>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="section" id="planner" style="--hm: 2" aria-labelledby="planner-h">
+    <div class="wrap">
+      <div class="grid">
+        <div class="span-5"><h2 id="planner-h">Your numbers for 2027</h2></div>
+        <p class="span-6 start-7">New here? <button class="link gd__open" type="button" id="btnGuide">Use the 3-step guide</button>: income, expenses, deductions. Or type in the tabs, or import a bank statement. Nothing leaves this browser.</p>
+      </div>
+      <div class="ui ui-app app" id="f" role="group" aria-label="Your 2027 numbers">
+        <div class="app__pane app__pane--list">
+          <div class="tabs" role="tablist" aria-label="Your numbers">
+            <button class="tab" type="button" role="tab" aria-selected="true" aria-controls="t-you" id="tb-you">You</button>
+            <button class="tab" type="button" role="tab" aria-selected="false" aria-controls="t-biz" id="tb-biz">Business</button>
+            <button class="tab" type="button" role="tab" aria-selected="false" aria-controls="t-cost" id="tb-cost">Costs</button>
+            <button class="tab" type="button" role="tab" aria-selected="false" aria-controls="t-veh" id="tb-veh">Vehicle</button>
+            <button class="tab" type="button" role="tab" aria-selected="false" aria-controls="t-job" id="tb-job">Job</button>
+            <button class="tab" type="button" role="tab" aria-selected="false" aria-controls="t-inv" id="tb-inv">Investing</button>
+            <button class="tab" type="button" role="tab" aria-selected="false" aria-controls="t-save" id="tb-save">Savings</button>
+            <button class="tab" type="button" role="tab" aria-selected="false" aria-controls="t-ded" id="tb-ded">Deductions</button>
+          </div>
+          <div role="tabpanel" id="t-you" aria-labelledby="tb-you">
+            <div class="field"><label for="status">Filing status</label><select id="status"><option value="single">Single</option><option value="mfj">Married, joint</option><option value="hoh">Head of household</option><option value="mfs">Married, separate</option></select></div>
+            <div class="field"><label for="age">Your age in 2027</label><input class="num" id="age" type="number" inputmode="numeric" min="0"></div>
+            <div class="field" id="spouseRow"><label for="spouseAge">Spouse's age</label><input class="num" id="spouseAge" type="number" inputmode="numeric" min="0"></div>
+            <div class="field"><label for="kids">Children under 17</label><input class="num" id="kids" type="number" inputmode="numeric" min="0"></div>
+            <div class="field"><label for="otherDeps">Other dependents</label><input class="num" id="otherDeps" type="number" inputmode="numeric" min="0"></div>
+            <div class="field"><label for="pState">State you live in</label><select id="pState"></select></div>
+            <div class="field"><label for="stateRate">State tax rate, %</label><input class="num" id="stateRate" type="number" inputmode="decimal" min="0" max="15" step="0.1" aria-describedby="rateHint"></div>
+            <small id="rateHint" class="t-small muted" style="grid-column: 1 / -1" data-rate-hint></small>
+          </div>
+          <div role="tabpanel" id="t-biz" aria-labelledby="tb-biz" hidden>
+            <div class="field"><label for="trade">Your kind of work</label><select id="trade"></select></div>
+            <div class="field"><label for="revenue">Money in from customers, a year</label><input class="num" id="revenue" type="number" inputmode="numeric" min="0" step="100"></div>
+            <div class="field"><label for="k1099">Total on your 1099-K forms</label><input class="num" id="k1099" type="number" inputmode="numeric" min="0" step="100" placeholder="If any"></div>
+            <div class="field"><label for="sqft">Home office, sq ft</label><input class="num" id="sqft" type="number" inputmode="numeric" min="0" step="10"></div>
+            <div class="field"><label for="sehi">Health insurance you pay, a year</label><input class="num" id="sehi" type="number" inputmode="numeric" min="0" step="100"></div>
+            <p class="biz__note t-small" id="tradeTip"></p>
+            <p class="biz__note t-small" id="k1099Note" hidden></p>
+            <div class="biz__tools"><button class="btn btn--secondary" type="button" id="btnTrade">Fill typical costs for this work</button> <button class="link" type="button" id="btnImport2">Or import a bank or card statement</button></div>
+          </div>
+          <div role="tabpanel" id="t-cost" aria-labelledby="tb-cost" hidden>
+            <div class="costs">
+              <div class="costs__row costs__head t-label muted" aria-hidden="true"><span>Cost, Schedule C</span><span>Per month</span><span>Business %</span><span>Counts a year</span></div>
+              <div id="costlist"></div>
+              <div class="costs__row costs__total"><span>Total that counts</span><b class="num" id="costTotal">$0</b></div>
+              <p class="costs__tip t-small" id="costTip"></p>
+              <p class="costs__note t-small muted">Scroll for all costs and write-off ideas. Home to a regular work site is commuting and does not count.</p>
+            </div>
+          </div>
+          <div role="tabpanel" id="t-veh" aria-labelledby="tb-veh" hidden>
+            <div class="field"><label for="vMethod">How you count car costs</label><select id="vMethod"><option value="actual">Actual costs (Costs tab)</option><option value="miles">Standard mileage</option></select></div>
+            <div class="field"><label for="vMiles">Business miles in 2027</label><input class="num" id="vMiles" type="number" inputmode="numeric" min="0" step="500"></div>
+            <div class="field"><label for="vBuy">Vehicle you plan to buy, price</label><input class="num" id="vBuy" type="number" inputmode="numeric" min="0" step="1000" placeholder="None"></div>
+            <div class="field"><label for="vType">Vehicle weight (GVWR)</label><select id="vType"><option value="light">6,000 lb or less (most cars)</option><option value="heavy">Over 6,000 lb (big truck, van, SUV)</option></select></div>
+            <div class="field"><label for="vUse">Business use of that vehicle, %</label><input class="num" id="vUse" type="number" inputmode="numeric" min="0" max="100" step="5" placeholder="100%"></div>
+            <div class="veh__out" id="vehOut"><span class="t-label muted">Year-one write-off</span><b class="num" id="vehDed">$0</b><span class="t-small muted" id="vehSave"></span></div>
+            <p class="biz__note t-small muted" id="vehWhy">Weight is on the driver's door sticker. Keep a mileage log either way.</p>
+          </div>
+          <div role="tabpanel" id="t-job" aria-labelledby="tb-job" hidden>
+            <div class="field"><label for="wages">W-2 wages, Box 1</label><input class="num" id="wages" type="number" inputmode="numeric" min="0" step="100"></div>
+            <div class="field"><label for="w2k">401(k) from paycheck</label><input class="num" id="w2k" type="number" inputmode="numeric" min="0" step="100"></div>
+            <div class="field"><label for="withholding">Tax withheld, Box 2</label><input class="num" id="withholding" type="number" inputmode="numeric" min="0" step="100"></div>
+            <label class="check"><input type="checkbox" id="covered"> My job has a retirement plan I'm in</label>
+          </div>
+          <div role="tabpanel" id="t-inv" aria-labelledby="tb-inv" hidden>
+            <div class="field"><label for="interest">Interest, non-qualified dividends</label><input class="num" id="interest" type="number" inputmode="numeric" min="0" step="50"></div>
+            <div class="field"><label for="qdiv">Qualified dividends</label><input class="num" id="qdiv" type="number" inputmode="numeric" min="0" step="50"></div>
+            <div class="field"><label for="ltcg">Gains held over 1 year</label><input class="num" id="ltcg" type="number" inputmode="numeric" step="100"></div>
+            <div class="field"><label for="stcg">Gains held 1 year or less</label><input class="num" id="stcg" type="number" inputmode="numeric" step="100"></div>
+            <div class="field"><label for="unrealLoss">Losses you could sell</label><input class="num" id="unrealLoss" type="number" inputmode="numeric" min="0" step="100"></div>
+          </div>
+          <div role="tabpanel" id="t-save" aria-labelledby="tb-save" hidden>
+            <div class="field"><label for="budget">Retirement budget</label><input class="num" id="budget" type="number" inputmode="numeric" min="0" step="500"></div>
+            <div class="field"><label for="hdhp">HSA-eligible health plan</label><select id="hdhp"><option value="none">No</option><option value="self">Yes, just me</option><option value="family">Yes, family</option></select></div>
+            <div class="field"><label for="hsa">HSA money planned</label><input class="num" id="hsa" type="number" inputmode="numeric" min="0" step="100"></div>
+          </div>
+          <div role="tabpanel" id="t-ded" aria-labelledby="tb-ded" hidden>
+            <div class="field"><label for="salt">State and local taxes</label><input class="num" id="salt" type="number" inputmode="numeric" min="0" step="100"></div>
+            <div class="field"><label for="mortgage">Mortgage interest</label><input class="num" id="mortgage" type="number" inputmode="numeric" min="0" step="100"></div>
+            <div class="field"><label for="charity">Cash gifts to charity</label><input class="num" id="charity" type="number" inputmode="numeric" min="0" step="50"></div>
+            <div class="field"><label for="priorTax">2026 total federal tax</label><input class="num" id="priorTax" type="number" inputmode="numeric" min="0" step="100"></div>
+            <label class="check"><input type="checkbox" id="priorHigh"> 2026 AGI over $150,000</label>
+          </div>
+          <div class="app__tools">
+            <button class="btn btn--secondary" type="button" id="btnImport">Import a statement</button>
+            <button class="link" type="button" id="btnOpen">Open plan file</button>
+            <button class="link" type="button" id="btnSave">Save plan file</button>
+            <button class="link" type="button" id="btnPrint">Print or PDF</button>
+            <button class="link" type="button" id="btnExample">Load the example</button>
+            <button class="link" type="button" id="btnClear">Clear all</button>
+            <span class="app__msg t-small" id="toolMsg" role="status"></span>
+            <input type="file" id="fileCsv" accept=".csv,text/csv" multiple hidden>
+            <input type="file" id="filePlan" accept=".json,application/json" hidden>
+          </div>
+        </div>
+        <div class="app__pane app__pane--open" aria-live="polite">
+          <div class="pstats">
+            <div class="pstat pstat--lead"><span class="t-label">2027 tax, federal and state</span><b id="sTotal">–</b><small id="sTotalSub"></small></div>
+            <div class="pstat"><span class="t-label">Left after withholding</span><b id="sOwe">–</b><small id="sOweSub" class="muted"></small></div>
+            <div class="pstat"><span class="t-label">Set aside each month</span><b id="sMonth">–</b><small id="sMonthSub" class="muted"></small></div>
+            <div class="pstat"><span class="t-label">Each quarterly payment</span><b id="sQtr">–</b><small id="sQtrSub" class="muted"></small></div>
+          </div>
+          <ul class="paylist" id="paylist"></ul>
+          <div class="topmove"><span><span class="t-label muted">Biggest saving</span><br><span id="topT">–</span></span><b id="topS">–</b><a class="link" href="#moves">See every saving</a></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section ground-surface" id="quarters" data-moment="line-carries-colour" data-moment-opts='{"from": "base"}' style="--hm: 2" aria-labelledby="quarters-h">
+    <div class="wrap">
+      <div class="section-head"><h2 id="quarters-h">Your 2027 tax plan by quarter</h2></div>
+      <div class="grid" id="qgrid"></div>
+    </div>
+  </section>
+
+  <section class="section" id="moves" style="--hm: 1" aria-labelledby="moves-h">
+    <div class="wrap">
+      <div class="grid">
+        <div class="span-5 stack-4">
+          <h2 id="moves-h">Your 2027 tax savings, ranked</h2>
+          <p>Each saving comes from running your whole 2027 return again with that one move made, so it counts income tax, self-employment tax and your state rate.</p>
+        </div>
+        <div class="ui ui-sheet span-6 start-7"><div class="planwin__bar"><span>Taxplan / Savings, by dollars saved in 2027</span></div><ul class="moves" id="movelist"></ul><a class="link sheet__link" href="#quarters">See when each move is due</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="writeoffs" style="--hm: 1" aria-labelledby="wo-h">
+    <div class="wrap">
+      <div class="grid">
+        <div class="span-5 stack-4">
+          <h2 id="wo-h">Your 2027 <span style="white-space:nowrap">write-offs</span>, line by line</h2>
+          <p>What each business cost saves, found by running your 2027 return again without it.</p>
+          <div class="wo__kpis">
+            <div><span class="t-label muted">Write-offs</span><b id="woTotal">$0</b></div>
+            <div><span class="t-label muted">Of money in</span><b id="woPct">0%</b></div>
+            <div><span class="t-label muted">Tax saved</span><b id="woSave">$0</b></div>
+          </div>
+          <ul class="wo__rules t-small">
+            <li>Gift cards handed to the public count as advertising. A gift to one person counts up to $25 a year.</li>
+            <li>Donations go on your own return (Deductions tab). A sponsorship that shows your logo is advertising.</li>
+            <li>Entertainment and fines never count. Meals with clients count half.</li>
+            <li>Costs paid or charged by Dec 31 count for 2027.</li>
+            <li>Staff who earn tips: ask a CPA about the FICA tip credit.</li>
+          </ul>
+          <div><button class="btn btn--secondary" type="button" id="btnCopy">Copy the summary</button></div>
+        </div>
+        <div class="ui ui-sheet span-6 start-7"><div class="planwin__bar"><span>Taxplan / Write-offs, by dollars that count</span></div><div class="wo__scroll"><table class="wo" id="wotable"></table></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="benefits" style="--hm: 2" aria-labelledby="ben-h">
+    <div class="wrap">
+      <div class="grid">
+        <div class="span-5 stack-4">
+          <h2 id="ben-h">Benefits for certain income levels</h2>
+          <p>Federal help with health cover, food, housing and bills, checked against the income in your plan. Open a program to see how it works.</p>
+          <div class="ben__in" id="benIn">
+            <div class="field"><label for="bState">Your state</label><select id="bState" aria-describedby="bStateHint"><option value="">Pick a state</option></select><small id="bStateHint" class="t-small muted" hidden>Picked from your time zone</small></div>
+            <div class="field"><label for="bPeople">People in your home</label><input class="num" id="bPeople" type="number" inputmode="numeric" min="1" max="20"></div>
+            <label class="ben__chk"><input type="checkbox" id="bYoung"> Someone is pregnant or under 5</label>
+            <label class="ben__chk"><input type="checkbox" id="bJob"> A job offers me health insurance</label>
+          </div>
+          <p id="benSum" aria-live="polite"></p>
+          <p class="t-small">An estimate only. The agency decides, and it may count income, savings and immigration status its own way. Report your real income.</p>
+        </div>
+        <div class="ui ui-sheet span-6 start-7"><div class="planwin__bar"><span>Taxplan / Federal benefits, by your 2027 income</span></div><div class="ben" id="benlist"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="faq" style="--hm: 2" aria-labelledby="faq-h">
+    <div class="wrap">
+      <div class="grid">
+        <div class="span-5 stack-4">
+          <h2 id="faq-h">Questions</h2>
+          <p>About the numbers, your data and the limits of the math.</p>
+          <div class="ui ui-sheet scope"><div class="planwin__bar"><span>Taxplan / What the 2027 math covers</span></div>
+            <div class="scope__cols">
+              <div><h3 class="t-label">Counted</h3><ul><li>Federal brackets and standard deduction</li><li>Self-employment tax</li><li>20% QBI deduction</li><li>Retirement, HSA, health insurance</li><li>Child tax credit</li><li>Itemizing with the SALT cap</li></ul></div>
+              <div><h3 class="t-label">Left out</h3><ul><li>AMT</li><li>Earned Income Tax Credit (see Benefits)</li><li>Child-care and education credits</li><li>Rental income and depreciation</li><li>State tax beyond one flat rate</li></ul></div>
+            </div>
+          </div>
+        </div>
+        <div class="faq span-6 start-7">
+          <div class="faq__item"><h3>Is the planner tax advice?</h3><p>No. It is an estimate built on the published 2027 federal figures. Have a CPA or enrolled agent check it before you pay or file.</p></div>
+          <div class="faq__item"><h3>Where do the 2027 numbers come from?</h3><p>IRS Revenue Procedure 2026-35 for brackets and deductions, Notice 2026-66 for retirement limits, Revenue Procedure 2026-24 for HSAs, and the Social Security wage base of $192,300.</p></div>
+          <div class="faq__item"><h3>Where does the planner keep my data?</h3><p>Only in this browser, and it is there when you come back. Nothing you type or import is sent to a server; statements are read on your device. Clearing your browser data removes it, so use Save plan file to keep a copy.</p></div>
+          <div class="faq__item"><h3>Can I use it for an S-corp?</h3><p>Not yet. The math is for Schedule C: sole proprietors and one-owner LLCs taxed as one. It does flag when an S-corp election may be worth asking a CPA about.</p></div>
+          <div class="faq__item"><h3>Why is my payment lower than my tax?</h3><p>Paying 100% of your 2026 tax on time (110% above $150,000 AGI) avoids the penalty. Whatever is left is due when you file in April 2028.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="breakdown" style="--hm: 2" aria-labelledby="breakdown-h">
+    <div class="wrap">
+      <div class="grid">
+        <div class="span-5 stack-4">
+          <h2 id="breakdown-h">How your 2027 tax adds up</h2>
+          <p>Each line names the IRS form it lands on, so you and your CPA read the same numbers.</p>
+          <div class="ask">
+            <h3>Questions about your strategy?</h3>
+            <p>Email your follow-up question to <a href="mailto:Jimmyvu@gmail.com?subject=Question%20about%20my%202027%20tax%20strategy">Jimmyvu@gmail.com</a> or call <a href="tel:+13466729523">(346) 672-9523</a>. To share your numbers, save your plan file and attach it. Leave out your Social Security and bank account numbers.</p>
+          </div>
+        </div>
+        <div class="ui ui-sheet span-6 start-7"><div class="planwin__bar"><span>Taxplan / 2027 return, line by line</span></div><ul class="rows rows--tight sheet__rows" id="baseline"></ul></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<dialog class="imp gd" id="gd" aria-labelledby="gd-h">
+  <div class="imp__in">
+    <div class="imp__head">
+      <ol class="gd__steps t-small" id="gdSteps"><li>Income</li><li>Expenses</li><li>Deductions</li><li>Your plan</li></ol>
+      <h2 id="gd-h" class="imp__title"></h2>
+      <p class="t-small muted" id="gdLead"></p>
+    </div>
+    <div class="imp__scroll gd__body" id="gdBody"></div>
+    <div class="imp__foot">
+      <p class="t-small" id="gdSum" aria-live="polite"></p>
+      <div class="imp__btns"><button class="btn btn--primary" type="button" id="gdNext">Next</button><button class="link" type="button" id="gdBack">Back</button><button class="link" type="button" id="gdClose">Close</button></div>
+    </div>
+  </div>
+</dialog>
+
+<div class="note" id="note" role="status" hidden><span id="noteText"></span><span class="note__acts" id="noteActs"></span><button class="note__x" type="button" data-note="x" aria-label="Close this message"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button></div>
+
+<dialog class="imp" id="imp" aria-labelledby="imp-h">
+  <div class="imp__in">
+    <div class="imp__head">
+      <h2 id="imp-h" class="imp__title">Sort your statement</h2>
+      <p class="t-small muted" id="impMeta"></p>
+    </div>
+    <div class="imp__bar t-small">
+      <span id="impCheck"></span>
+      <label class="imp__opt"><span class="muted">Show</span> <select id="impShow"><option value="all">Every line</option><option value="check">Lines to check</option><option value="in">Money in</option><option value="out">Money out</option></select></label>
+      <label class="imp__opt"><input type="checkbox" id="impFlip"> Money in and out look swapped</label>
+    </div>
+    <div class="imp__scroll"><table class="wo imp__table"><thead><tr><th class="imp__date">Date</th><th>Description</th><th>Amount</th><th>Counts as</th></tr></thead><tbody id="impRows"></tbody></table></div>
+    <div class="imp__foot">
+      <p class="t-small" id="impSum"></p>
+      <label class="imp__opt t-small"><input type="checkbox" id="impReplace" checked> Replace costs I typed before</label>
+      <div class="imp__btns"><button class="btn btn--primary" type="button" id="impApply" autofocus>Add to my plan</button><button class="link" type="button" id="impCancel">Cancel</button></div>
+    </div>
+  </div>
+</dialog>
+
+<footer class="footer closing" id="contact" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--type">
+      <div class="section-head">
+        <h2 id="close-h">Plan your 2027 taxes before January</h2>
+        <p>Free, no account, and your numbers stay in your browser.</p>
+      </div>
+      <a class="btn btn--primary btn--xl" href="#planner">Build my 2027 plan</a>
+    </div>
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-4 stack-4">
+          <a class="nav__logo" href="#top"><span class="mark" data-mark="arc" aria-hidden="true"></span>Taxplan</a>
+          <p class="footer__lede">Tax planning for sole proprietors and one-owner LLCs.</p>
+        </div>
+        <div class="span-2 footer__col"><h3>Plan</h3><ul><li><a href="#planner">Your numbers</a></li><li><a href="#quarters">By quarter</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Results</h3><ul><li><a href="#moves">Ranked moves</a></li><li><a href="#benefits">Benefits by income</a></li><li><a href="#breakdown">Line by line</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Help</h3><ul><li><a href="#faq">Common questions</a></li><li><a href="https://www.irs.gov/pub/irs-drop/rp-26-35.pdf">IRS Rev. Proc. 2026-35</a></li><li><a href="https://www.irs.gov/pub/irs-drop/n-26-66.pdf">IRS Notice 2026-66</a></li><li><a href="https://www.irs.gov/pub/irs-drop/rp-26-24.pdf">IRS Rev. Proc. 2026-24</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Contact</h3><ul><li><a href="mailto:Jimmyvu@gmail.com?subject=Question%20about%20my%202027%20tax%20strategy">Jimmyvu@gmail.com</a></li><li><a href="tel:+13466729523">(346) 672-9523</a></li></ul></div>
+      </div>
+      <div class="footer__legal">
+        <span>&copy; 2026 Taxplan. Educational estimates, not tax advice. Nothing is filed.</span>
+        <div class="socials"></div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="js/engine.js"></script>
+<script src="js/benefits.js"></script>
+<script src="js/importer.js"></script>
+<script src="js/plan.js"></script>
+<script type="module" src="assets/system.js"></script>
+<script type="module" src="assets/motion/motion.js"></script>
+<script type="module" src="assets/layout/layout.js"></script>
+</body>
+</html>

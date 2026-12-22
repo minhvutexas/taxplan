@@ -1,0 +1,12 @@
+{
+  "name": "taxplan-2027",
+  "version": "1.0.0",
+  "description": "Self-employed tax planner for tax year 2027. Static site, no build step.",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test tests/engine.test.js tests/importer.test.js tests/benefits.test.js tests/states.test.js",
+    "start": "npx --yes http-server -p 8080 -c-1 ."
+  },
+  "engines": { "node": ">=18" }
+}
